@@ -1,0 +1,115 @@
+package tz.co.kobatrust.loan.api.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import java.time.LocalDate;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import tz.co.kobatrust.loan.api.dto.request.AccrueInterestRequest;
+import tz.co.kobatrust.loan.api.dto.request.CreateLoanRequest;
+import tz.co.kobatrust.loan.api.dto.request.GetLoanRequest;
+import tz.co.kobatrust.loan.api.dto.request.ListLoansRequest;
+import tz.co.kobatrust.loan.api.dto.request.MarkOverdueRequest;
+import tz.co.kobatrust.loan.api.dto.response.LoanResponse;
+import tz.co.kobatrust.loan.application.usecase.AccrueInterestUseCase;
+import tz.co.kobatrust.loan.application.usecase.CreateLoanUseCase;
+import tz.co.kobatrust.loan.application.usecase.GetLoanUseCase;
+import tz.co.kobatrust.loan.application.usecase.ListLoansUseCase;
+import tz.co.kobatrust.loan.application.usecase.MarkOverdueUseCase;
+
+@RestController
+@RequestMapping("/api/loans")
+@Tag(name = "Loans", description = "Loan management endpoints")
+public class LoanController {
+
+    private final CreateLoanUseCase createLoanUseCase;
+    private final GetLoanUseCase getLoanUseCase;
+    private final ListLoansUseCase listLoansUseCase;
+    private final AccrueInterestUseCase accrueInterestUseCase;
+    private final MarkOverdueUseCase markOverdueUseCase;
+
+    public LoanController(
+        CreateLoanUseCase createLoanUseCase,
+        GetLoanUseCase getLoanUseCase,
+        ListLoansUseCase listLoansUseCase,
+        AccrueInterestUseCase accrueInterestUseCase,
+        MarkOverdueUseCase markOverdueUseCase
+    ) {
+        this.createLoanUseCase = createLoanUseCase;
+        this.getLoanUseCase = getLoanUseCase;
+        this.listLoansUseCase = listLoansUseCase;
+        this.accrueInterestUseCase = accrueInterestUseCase;
+        this.markOverdueUseCase = markOverdueUseCase;
+    }
+
+    @PostMapping
+    @Operation(summary = "Create a new loan", description = "Create a new loan in a group")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "201", description = "Loan created successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid request data")
+    })
+    public Mono<ResponseEntity<LoanResponse>> createLoan(@RequestBody CreateLoanRequest request) {
+        return createLoanUseCase.execute(request)
+            .map(response -> ResponseEntity.status(HttpStatus.CREATED).body(response));
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Get loan by ID", description = "Retrieve a loan's details by ID")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Loan found"),
+        @ApiResponse(responseCode = "404", description = "Loan not found")
+    })
+    public Mono<ResponseEntity<LoanResponse>> getLoan(@PathVariable UUID id) {
+        return getLoanUseCase.execute(new GetLoanRequest(id))
+            .map(ResponseEntity::ok);
+    }
+
+    @GetMapping("/group/{groupId}")
+    @Operation(summary = "List group loans", description = "Get all loans for a group")
+    @ApiResponse(responseCode = "200", description = "Loans list retrieved")
+    public Flux<LoanResponse> listLoans(@PathVariable UUID groupId) {
+        return listLoansUseCase.execute(new ListLoansRequest(groupId));
+    }
+
+    @PostMapping("/{id}/interest/accrue")
+    @Operation(summary = "Accrue interest", description = "Add accrued interest for a cycle")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Interest accrued successfully"),
+        @ApiResponse(responseCode = "404", description = "Loan not found")
+    })
+    public Mono<ResponseEntity<LoanResponse>> accrueInterest(
+        @PathVariable UUID id,
+        @RequestParam int cycle
+    ) {
+        return accrueInterestUseCase.execute(new AccrueInterestRequest(id, cycle))
+            .map(ResponseEntity::ok);
+    }
+
+    @PutMapping("/{id}/status/overdue")
+    @Operation(summary = "Mark loan as overdue", description = "Transition a loan to overdue status and calculate penalties")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Loan marked overdue successfully"),
+        @ApiResponse(responseCode = "404", description = "Loan not found")
+    })
+    public Mono<ResponseEntity<LoanResponse>> markOverdue(
+        @PathVariable UUID id,
+        @RequestParam(required = false) LocalDate asOf
+    ) {
+        LocalDate date = asOf != null ? asOf : LocalDate.now();
+        return markOverdueUseCase.execute(new MarkOverdueRequest(id, date))
+            .map(ResponseEntity::ok);
+    }
+}
