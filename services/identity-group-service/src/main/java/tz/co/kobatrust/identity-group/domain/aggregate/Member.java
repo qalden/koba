@@ -40,6 +40,17 @@ public class Member {
         return member;
     }
 
+    public static Member reconstitute(UUID id, UUID groupId, String name, Email email, String phone, MemberStatus status) {
+        if (id == null) throw new IllegalArgumentException("Member ID cannot be null");
+        if (groupId == null) throw new IllegalArgumentException("Group ID cannot be null");
+        if (name == null || name.isBlank()) throw new IllegalArgumentException("Member name cannot be null or blank");
+        if (email == null) throw new IllegalArgumentException("Email cannot be null");
+        if (phone == null) throw new IllegalArgumentException("Phone cannot be null");
+        if (status == null) throw new IllegalArgumentException("Status cannot be null");
+
+        return new Member(id, groupId, name, email, phone, status);
+    }
+
     public void suspend() {
         if (status == MemberStatus.SUSPENDED) throw new IllegalStateException("Member is already suspended");
         this.status = MemberStatus.SUSPENDED;

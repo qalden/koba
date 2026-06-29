@@ -10,7 +10,7 @@ public final class GroupCreated extends DomainEvent {
     private final BigDecimal interestRatePercent;
 
     public GroupCreated(UUID groupId, String groupName, BigDecimal contributionAmount, BigDecimal interestRatePercent) {
-        super();
+        super(groupId, "Group");
         this.groupId = groupId;
         this.groupName = groupName;
         this.contributionAmount = contributionAmount;

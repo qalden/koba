@@ -9,7 +9,7 @@ public final class MemberCreated extends DomainEvent {
     private final String memberEmail;
 
     public MemberCreated(UUID memberId, UUID groupId, String memberName, String memberEmail) {
-        super();
+        super(memberId, "Member");
         this.memberId = memberId;
         this.groupId = groupId;
         this.memberName = memberName;

@@ -16,25 +16,26 @@ public class GroupEntity {
     @Column("interest_rate_percent") private BigDecimal interestRatePercent;
     @Column("cycle_days") private Integer cycleDays;
     @Column("penalty_percent_per_cycle") private BigDecimal penaltyPercentPerCycle;
+    @Column("loan_limit") private BigDecimal loanLimit;
     @Column("created_at") private Instant createdAt;
 
     public GroupEntity() {}
-    
+
     public GroupEntity(UUID id, String name, BigDecimal contributionAmount, BigDecimal interestRatePercent,
-                      Integer cycleDays, BigDecimal penaltyPercentPerCycle, Instant createdAt) {
+                      Integer cycleDays, BigDecimal penaltyPercentPerCycle, BigDecimal loanLimit, Instant createdAt) {
         this.id = id; this.name = name; this.contributionAmount = contributionAmount;
         this.interestRatePercent = interestRatePercent; this.cycleDays = cycleDays;
-        this.penaltyPercentPerCycle = penaltyPercentPerCycle; this.createdAt = createdAt;
+        this.penaltyPercentPerCycle = penaltyPercentPerCycle; this.loanLimit = loanLimit; this.createdAt = createdAt;
     }
 
     public static GroupEntity fromDomain(Group group) {
         return new GroupEntity(group.getId(), group.getName(), group.getContributionAmount(),
             group.getInterestRatePercent(), group.getCycleDays(),
-            group.getPenaltyPercentPerCycle(), Instant.now());
+            group.getPenaltyPercentPerCycle(), group.getLoanLimit(), Instant.now());
     }
 
     public Group toDomain() {
-        return Group.create(name, contributionAmount, interestRatePercent, penaltyPercentPerCycle, cycleDays);
+        return Group.reconstitute(id, name, contributionAmount, interestRatePercent, penaltyPercentPerCycle, cycleDays, loanLimit);
     }
 
     public UUID getId() { return id; }
@@ -49,6 +50,8 @@ public class GroupEntity {
     public void setCycleDays(Integer cycleDays) { this.cycleDays = cycleDays; }
     public BigDecimal getPenaltyPercentPerCycle() { return penaltyPercentPerCycle; }
     public void setPenaltyPercentPerCycle(BigDecimal penaltyPercentPerCycle) { this.penaltyPercentPerCycle = penaltyPercentPerCycle; }
+    public BigDecimal getLoanLimit() { return loanLimit; }
+    public void setLoanLimit(BigDecimal loanLimit) { this.loanLimit = loanLimit; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 }

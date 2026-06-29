@@ -5,6 +5,7 @@ import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
 import tz.co.kobatrust.identity_group.domain.aggregate.Member;
 import tz.co.kobatrust.identity_group.domain.value.Email;
+import tz.co.kobatrust.identity_group.domain.value.MemberStatus;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -32,7 +33,7 @@ public class MemberEntity {
     }
 
     public Member toDomain() {
-        return Member.create(groupId, name, Email.of(email), phone);
+        return Member.reconstitute(id, groupId, name, Email.of(email), phone, MemberStatus.fromString(status));
     }
 
     public UUID getId() { return id; }
