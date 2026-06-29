@@ -1,0 +1,179 @@
+{
+  "realm": "kobatrust",
+  "displayName": "KobaTrust Fund Management",
+  "enabled": true,
+  "accessTokenLifespan": 3600,
+  "refreshTokenLifespan": 86400,
+  "accessCodeLifespan": 600,
+  "notBefore": 0,
+  "revokeRefreshToken": false,
+  "refreshTokenMaxReuse": 0,
+  "actionTokenGeneratedByAdminLifespan": 43200,
+  "actionTokenGeneratedByUserLifespan": 300,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "maxFailureWaitSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "waitIncrementSeconds": 60,
+  "quickLoginCheckMilliSeconds": 1000,
+  "maxDeltaTimeSeconds": 43200,
+  "failureFactor": 30,
+  "defaultRoles": ["user"],
+  "requiredCredentials": ["password"],
+  "passwordPolicy": "length(8) and specialChars(1) and upperCase(1) and digits(1) and notUsername",
+  "smtpServer": {},
+  "eventsEnabled": true,
+  "eventsListeners": ["jboss-logging"],
+  "enabledEventTypes": [
+    "SEND_VERIFY_EMAIL",
+    "UPDATE_TOTP",
+    "REMOVE_TOTP",
+    "VERIFY_EMAIL",
+    "UPDATE_PASSWORD",
+    "CLIENT_LOGIN",
+    "CLIENT_INIT_LOGIN_ERROR",
+    "SEND_IDENTITY_PROVIDER_LINK",
+    "IDENTITY_PROVIDER_FIRST_LOGIN",
+    "IDENTITY_PROVIDER_POST_LOGIN",
+    "UPDATE_PROFILE",
+    "CHANGE_PASSWORD",
+    "CANCEL_LOGIN",
+    "RESET_PASSWORD",
+    "IDENTITY_PROVIDER_LINK_ACCOUNT",
+    "PRE_ACCOUNT_CHANGE_PASSWORD_ERROR"
+  ],
+  "eventsExpiration": 86400,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": false,
+  "adminEventsExpiration": 604800,
+  "roles": {
+    "realm": [
+      {
+        "name": "TREASURER",
+        "description": "Can create loans, post transactions, reconcile, approve overrides",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "MEMBER",
+        "description": "Can view own profile and transactions, request loans",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "ADMIN",
+        "description": "Full access to all operations and group management",
+        "composite": false,
+        "clientRole": false
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "treasurer1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Treasurer",
+      "email": "treasurer@kobatrust.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Treasurer123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["TREASURER", "user"],
+      "clientRoles": {}
+    },
+    {
+      "username": "member1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Member",
+      "email": "member1@kobatrust.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Member123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["MEMBER", "user"],
+      "clientRoles": {}
+    },
+    {
+      "username": "member2",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Carol",
+      "lastName": "Member",
+      "email": "member2@kobatrust.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Member123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["MEMBER", "user"],
+      "clientRoles": {}
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Charlie",
+      "lastName": "Admin",
+      "email": "admin@kobatrust.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Admin123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ADMIN", "user"],
+      "clientRoles": {}
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "web-frontend",
+      "name": "Web Frontend Client",
+      "description": "React SPA client for KobaTrust web platform",
+      "enabled": true,
+      "publicClient": true,
+      "redirectUris": ["http://localhost:3000/*", "http://localhost:3000"],
+      "webOrigins": ["http://localhost:3000"],
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    },
+    {
+      "clientId": "mobile-app",
+      "name": "Mobile App Client",
+      "description": "React Native mobile client for KobaTrust",
+      "enabled": true,
+      "publicClient": true,
+      "redirectUris": ["kobatrust://app", "kobatrust://app/*"],
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true
+    },
+    {
+      "clientId": "gateway-service",
+      "name": "Gateway Service Client",
+      "description": "Internal service account for gateway",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret-basic",
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "secret": "gateway-secret-dev-only-change-in-prod"
+    }
+  ]
+}
