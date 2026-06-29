@@ -1,0 +1,19 @@
+spring:
+  r2dbc:
+    url: r2dbc:postgresql://postgres:5432/kobatrust
+    username: kobatrust
+    password: dev_password_123
+  kafka:
+    bootstrap-servers: kafka:29092
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://keycloak:8080/realms/kobatrust
+          jwk-set-uri: http://keycloak:8080/realms/kobatrust/protocol/openid-connect/certs
+
+logging:
+  level:
+    org.springframework.web: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.cloud.config: DEBUG
