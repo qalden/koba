@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: gateway-service
+  profiles:
+    active: dev
+  cloud:
+    gateway:
+      default-filters:
+        - AddResponseHeader=X-Response-Default-Msg, Default-Message
+      routes:
+        - id: identity-group-service
+          uri: lb://identity-group-service
+          predicates:
+            - Path=/api/members/**,/api/groups/**,/api/roles/**
+          filters:
+            - StripPrefix=1
+        - id: ledger-service
+          uri: lb://ledger-service
+          predicates:
+            - Path=/api/transactions/**,/api/balance/**
+          filters:
+            - StripPrefix=1
+        - id: loan-service
+          uri: lb://loan-service
+          predicates:
+            - Path=/api/loans/**
+          filters:
+            - StripPrefix=1
+        - id: reconciliation-service
+          uri: lb://reconciliation-service
+          predicates:
+            - Path=/api/reconciliation/**,/api/variance/**
+          filters:
+            - StripPrefix=1
+    discovery:
+      client:
+        simple:
+          instances:
+            identity-group-service:
+              - uri: http://identity-group-service:8081
+            ledger-service:
+              - uri: http://ledger-service:8082
+            loan-service:
+              - uri: http://loan-service:8083
+            reconciliation-service:
+              - uri: http://reconciliation-service:8084
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://discovery:8761/eureka/
+    register-with-eureka: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
