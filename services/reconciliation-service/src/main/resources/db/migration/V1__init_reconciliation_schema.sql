@@ -1,32 +1,39 @@
-CREATE SCHEMA IF NOT EXISTS reconciliation;
-
-CREATE TABLE reconciliation.reconciliation_cycles (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+-- Reconciliation Cycles table: tracks book-vs-bank variance resolution
+CREATE TABLE reconciliation_cycles (
+    id UUID PRIMARY KEY,
     group_id UUID NOT NULL,
-    m_koba_balance DECIMAL(15, 2) NOT NULL,
-    book_balance DECIMAL(15, 2) NOT NULL,
-    variance DECIMAL(15, 2) NOT NULL,
-    status VARCHAR(50) NOT NULL DEFAULT 'UNRESOLVED',
+    book_balance NUMERIC(15, 2) NOT NULL,
+    external_balance NUMERIC(15, 2) NOT NULL,
+    variance NUMERIC(15, 2) NOT NULL,
+    status VARCHAR(50) NOT NULL,
+    synced_at TIMESTAMP NOT NULL,
     resolved_at TIMESTAMP,
-    resolved_by UUID,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT valid_status CHECK (status IN ('UNRESOLVED', 'RESOLVED', 'OVERRIDDEN'))
+    resolution_notes VARCHAR(500),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT valid_status CHECK (status IN ('PENDING', 'RESOLVED', 'APPROVED_WITH_OVERRIDE')),
+    CONSTRAINT variance_equals_calculation CHECK (variance = external_balance - book_balance)
 );
 
-CREATE INDEX idx_reconciliation_cycles_group_id ON reconciliation.reconciliation_cycles(group_id);
-CREATE INDEX idx_reconciliation_cycles_status ON reconciliation.reconciliation_cycles(status);
+CREATE INDEX idx_reconciliation_cycles_group_id ON reconciliation_cycles(group_id);
+CREATE INDEX idx_reconciliation_cycles_status ON reconciliation_cycles(status);
+CREATE INDEX idx_reconciliation_cycles_synced_at ON reconciliation_cycles(synced_at DESC);
 
-CREATE TABLE reconciliation.approved_overrides (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    reconciliation_cycle_id UUID NOT NULL REFERENCES reconciliation.reconciliation_cycles(id) ON DELETE CASCADE,
-    override_type VARCHAR(50) NOT NULL,
-    approver_id UUID NOT NULL,
-    reason TEXT NOT NULL,
-    transaction_id UUID,
-    approved_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT valid_override_type CHECK (override_type IN ('NEGATIVE_POOL_DISBURSEMENT', 'VARIANCE_WAIVER'))
+-- Approved Overrides table: tracks negative-pool disbursement approvals
+CREATE TABLE approved_overrides (
+    id UUID PRIMARY KEY,
+    group_id UUID NOT NULL,
+    member_id UUID NOT NULL,
+    disbursement_amount NUMERIC(15, 2) NOT NULL,
+    approved_at TIMESTAMP NOT NULL,
+    expires_at TIMESTAMP NOT NULL,
+    approved_by VARCHAR(100) NOT NULL,
+    reason VARCHAR(500),
+    status VARCHAR(50) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT positive_amount CHECK (disbursement_amount > 0),
+    CONSTRAINT valid_override_status CHECK (status IN ('ACTIVE', 'EXPIRED', 'USED'))
 );
 
-CREATE INDEX idx_approved_overrides_cycle_id ON reconciliation.approved_overrides(reconciliation_cycle_id);
-CREATE INDEX idx_approved_overrides_transaction_id ON reconciliation.approved_overrides(transaction_id);
+CREATE INDEX idx_approved_overrides_group_id_member_id ON approved_overrides(group_id, member_id);
+CREATE INDEX idx_approved_overrides_status ON approved_overrides(status);
+CREATE INDEX idx_approved_overrides_expires_at ON approved_overrides(expires_at);

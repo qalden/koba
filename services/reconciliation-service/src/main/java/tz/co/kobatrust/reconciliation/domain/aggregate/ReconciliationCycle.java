@@ -1,0 +1,186 @@
+package tz.co.kobatrust.reconciliation.domain.aggregate;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import tz.co.kobatrust.reconciliation.domain.event.DomainEvent;
+import tz.co.kobatrust.reconciliation.domain.event.VarianceApprovedWithOverride;
+import tz.co.kobatrust.reconciliation.domain.event.VarianceResolved;
+import tz.co.kobatrust.reconciliation.domain.event.VarianceSynced;
+import tz.co.kobatrust.reconciliation.domain.value.ReconciliationStatus;
+
+public class ReconciliationCycle {
+
+    private final UUID id;
+    private final UUID groupId;
+    private final BigDecimal bookBalance;
+    private final BigDecimal externalBalance;
+    private final BigDecimal variance;
+    private ReconciliationStatus status;
+    private final LocalDateTime syncedAt;
+    private LocalDateTime resolvedAt;
+    private String resolutionNotes;
+    private final List<DomainEvent> domainEvents;
+
+    private ReconciliationCycle(
+        UUID id,
+        UUID groupId,
+        BigDecimal bookBalance,
+        BigDecimal externalBalance,
+        BigDecimal variance,
+        ReconciliationStatus status,
+        LocalDateTime syncedAt,
+        LocalDateTime resolvedAt,
+        String resolutionNotes
+    ) {
+        this.id = id;
+        this.groupId = groupId;
+        this.bookBalance = bookBalance;
+        this.externalBalance = externalBalance;
+        this.variance = variance;
+        this.status = status;
+        this.syncedAt = syncedAt;
+        this.resolvedAt = resolvedAt;
+        this.resolutionNotes = resolutionNotes;
+        this.domainEvents = new ArrayList<>();
+    }
+
+    public static ReconciliationCycle syncFromExternal(
+        UUID groupId,
+        BigDecimal externalBalance,
+        BigDecimal bookBalance
+    ) {
+        if (groupId == null || externalBalance == null || bookBalance == null) {
+            throw new IllegalArgumentException("Group ID, external balance, and book balance cannot be null");
+        }
+
+        UUID id = UUID.randomUUID();
+        BigDecimal variance = externalBalance.subtract(bookBalance);
+        ReconciliationStatus status = variance.signum() == 0 ? ReconciliationStatus.RESOLVED : ReconciliationStatus.PENDING;
+        LocalDateTime now = LocalDateTime.now();
+
+        ReconciliationCycle cycle = new ReconciliationCycle(
+            id,
+            groupId,
+            bookBalance,
+            externalBalance,
+            variance,
+            status,
+            now,
+            status == ReconciliationStatus.RESOLVED ? now : null,
+            null
+        );
+
+        cycle.recordEvent(new VarianceSynced(
+            id,
+            groupId,
+            variance,
+            externalBalance,
+            bookBalance
+        ));
+
+        return cycle;
+    }
+
+    public static ReconciliationCycle reconstitute(
+        UUID id,
+        UUID groupId,
+        BigDecimal bookBalance,
+        BigDecimal externalBalance,
+        BigDecimal variance,
+        String status,
+        LocalDateTime syncedAt,
+        LocalDateTime resolvedAt,
+        String resolutionNotes
+    ) {
+        return new ReconciliationCycle(
+            id,
+            groupId,
+            bookBalance,
+            externalBalance,
+            variance,
+            ReconciliationStatus.valueOf(status),
+            syncedAt,
+            resolvedAt,
+            resolutionNotes
+        );
+    }
+
+    public void resolveVariance(String notes) {
+        if (status == ReconciliationStatus.RESOLVED || status == ReconciliationStatus.APPROVED_WITH_OVERRIDE) {
+            throw new InvalidReconciliationStateException("Cannot resolve already resolved cycle");
+        }
+        this.status = ReconciliationStatus.RESOLVED;
+        this.resolvedAt = LocalDateTime.now();
+        this.resolutionNotes = notes;
+
+        recordEvent(new VarianceResolved(id, groupId, notes));
+    }
+
+    public void approveWithOverride(String reason) {
+        if (status == ReconciliationStatus.RESOLVED || status == ReconciliationStatus.APPROVED_WITH_OVERRIDE) {
+            throw new InvalidReconciliationStateException("Cannot approve already resolved cycle");
+        }
+        this.status = ReconciliationStatus.APPROVED_WITH_OVERRIDE;
+        this.resolvedAt = LocalDateTime.now();
+        this.resolutionNotes = reason;
+
+        recordEvent(new VarianceApprovedWithOverride(id, groupId, reason));
+    }
+
+    public boolean isVarianceUnresolved() {
+        return status != ReconciliationStatus.RESOLVED && status != ReconciliationStatus.APPROVED_WITH_OVERRIDE;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getGroupId() {
+        return groupId;
+    }
+
+    public BigDecimal getBookBalance() {
+        return bookBalance;
+    }
+
+    public BigDecimal getExternalBalance() {
+        return externalBalance;
+    }
+
+    public BigDecimal getVariance() {
+        return variance;
+    }
+
+    public ReconciliationStatus getStatus() {
+        return status;
+    }
+
+    public LocalDateTime getSyncedAt() {
+        return syncedAt;
+    }
+
+    public LocalDateTime getResolvedAt() {
+        return resolvedAt;
+    }
+
+    public String getResolutionNotes() {
+        return resolutionNotes;
+    }
+
+    public List<DomainEvent> getDomainEvents() {
+        return new ArrayList<>(domainEvents);
+    }
+
+    private void recordEvent(DomainEvent event) {
+        domainEvents.add(event);
+    }
+
+    public static class InvalidReconciliationStateException extends RuntimeException {
+        public InvalidReconciliationStateException(String message) {
+            super(message);
+        }
+    }
+}
