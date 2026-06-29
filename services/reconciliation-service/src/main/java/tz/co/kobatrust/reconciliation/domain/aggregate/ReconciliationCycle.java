@@ -11,6 +11,20 @@ import tz.co.kobatrust.reconciliation.domain.event.VarianceResolved;
 import tz.co.kobatrust.reconciliation.domain.event.VarianceSynced;
 import tz.co.kobatrust.reconciliation.domain.value.ReconciliationStatus;
 
+/**
+ * ReconciliationCycle aggregate: tracks book-vs-bank variance and its resolution.
+ *
+ * INVARIANTS:
+ * 1. variance = externalBalance - bookBalance (computed, never mutated directly)
+ * 2. If variance != 0, status must be PENDING or APPROVED_WITH_OVERRIDE
+ * 3. If variance == 0, status must be RESOLVED
+ * 4. Once status is RESOLVED or APPROVED_WITH_OVERRIDE, it cannot revert to PENDING
+ * 5. All operations on a group are blocked while variance is PENDING (enforced by ReconciliationGuardrailService)
+ *
+ * STATUS TRANSITIONS:
+ * - PENDING (initial, variance != 0) → RESOLVED (manual fix) or APPROVED_WITH_OVERRIDE (approved waiver)
+ * - Never returns to PENDING once left
+ */
 public class ReconciliationCycle {
 
     private final UUID id;

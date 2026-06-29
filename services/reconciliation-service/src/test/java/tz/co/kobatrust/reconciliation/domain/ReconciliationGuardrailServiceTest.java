@@ -15,7 +15,9 @@ import tz.co.kobatrust.reconciliation.domain.aggregate.ApprovedOverride;
 import tz.co.kobatrust.reconciliation.domain.aggregate.ReconciliationCycle;
 import tz.co.kobatrust.reconciliation.domain.repository.ApprovedOverrideRepository;
 import tz.co.kobatrust.reconciliation.domain.repository.ReconciliationCycleRepository;
+import tz.co.kobatrust.reconciliation.domain.service.NegativePoolException;
 import tz.co.kobatrust.reconciliation.domain.service.ReconciliationGuardrailService;
+import tz.co.kobatrust.reconciliation.domain.service.VarianceUnresolvedException;
 
 public class ReconciliationGuardrailServiceTest {
 
@@ -36,7 +38,7 @@ public class ReconciliationGuardrailServiceTest {
         ReconciliationGuardrailService service = new ReconciliationGuardrailService();
 
         StepVerifier.create(service.checkVarianceBlocks(GROUP_ID, cycleRepository))
-            .expectError(ReconciliationGuardrailService.VarianceUnresolvedException.class)
+            .expectError(VarianceUnresolvedException.class)
             .verify();
     }
 
@@ -72,26 +74,26 @@ public class ReconciliationGuardrailServiceTest {
     }
 
     @Test
-    public void checkNegativePoolAllowsSucceedsWhenPoolRemainPositive() {
+    public void findActiveOverrideReturnsEmptyWhenPoolRemainPositive() {
         ApprovedOverrideRepository overrideRepository = Mockito.mock(ApprovedOverrideRepository.class);
         BigDecimal poolBalance = BigDecimal.valueOf(500_000);
         BigDecimal disbursement = BigDecimal.valueOf(100_000);
 
         ReconciliationGuardrailService service = new ReconciliationGuardrailService();
 
-        StepVerifier.create(service.checkNegativePoolAllows(
+        StepVerifier.create(service.findActiveOverrideIfNegativePoolAllowed(
             GROUP_ID,
             MEMBER_ID,
             disbursement,
             poolBalance,
             overrideRepository
         ))
-            .expectComplete()
-            .verify();
+            .assertNext(result -> assertTrue(result.isEmpty()))
+            .verifyComplete();
     }
 
     @Test
-    public void checkNegativePoolAllowsThrowsWhenWouldGoNegativeAndNoOverride() {
+    public void findActiveOverrideThrowsWhenWouldGoNegativeAndNoOverride() {
         ApprovedOverrideRepository overrideRepository = Mockito.mock(ApprovedOverrideRepository.class);
         Mockito.when(overrideRepository.findActiveByGroupIdAndMemberId(GROUP_ID, MEMBER_ID))
             .thenReturn(Flux.empty());
@@ -101,19 +103,19 @@ public class ReconciliationGuardrailServiceTest {
 
         ReconciliationGuardrailService service = new ReconciliationGuardrailService();
 
-        StepVerifier.create(service.checkNegativePoolAllows(
+        StepVerifier.create(service.findActiveOverrideIfNegativePoolAllowed(
             GROUP_ID,
             MEMBER_ID,
             disbursement,
             poolBalance,
             overrideRepository
         ))
-            .expectError(ReconciliationGuardrailService.NegativePoolException.class)
+            .expectError(NegativePoolException.class)
             .verify();
     }
 
     @Test
-    public void checkNegativePoolAllowsConsumesOverrideWhenWouldGoNegativeButHasOverride() {
+    public void findActiveOverrideReturnsOverrideWhenWouldGoNegativeButHasValidOverride() {
         ApprovedOverrideRepository overrideRepository = Mockito.mock(ApprovedOverrideRepository.class);
         ApprovedOverride override = ApprovedOverride.approveForMember(
             GROUP_ID,
@@ -124,7 +126,6 @@ public class ReconciliationGuardrailServiceTest {
             "Emergency"
         );
 
-        // Mock repository to return the override
         Mockito.when(overrideRepository.findActiveByGroupIdAndMemberId(GROUP_ID, MEMBER_ID))
             .thenReturn(Flux.just(override));
 
@@ -133,20 +134,25 @@ public class ReconciliationGuardrailServiceTest {
 
         ReconciliationGuardrailService service = new ReconciliationGuardrailService();
 
-        // Should complete successfully since override covers the disbursement
-        StepVerifier.create(service.checkNegativePoolAllows(
+        // Service returns override without mutating it—application layer handles markUsed()
+        StepVerifier.create(service.findActiveOverrideIfNegativePoolAllowed(
             GROUP_ID,
             MEMBER_ID,
             disbursement,
             poolBalance,
             overrideRepository
         ))
-            .expectComplete()
-            .verify();
+            .assertNext(result -> {
+                assertTrue(result.isPresent());
+                assertEquals(override.getId(), result.get().getId());
+                // Override should NOT be marked USED (stateless service contract)
+                assertNotEquals("USED", override.getStatus().name());
+            })
+            .verifyComplete();
     }
 
     @Test
-    public void checkNegativePoolAllowsThrowsWhenDisbursementExceedsOverrideAmount() {
+    public void findActiveOverrideThrowsWhenDisbursementExceedsOverrideAmount() {
         ApprovedOverrideRepository overrideRepository = Mockito.mock(ApprovedOverrideRepository.class);
         ApprovedOverride override = ApprovedOverride.approveForMember(
             GROUP_ID,
@@ -164,15 +170,51 @@ public class ReconciliationGuardrailServiceTest {
 
         ReconciliationGuardrailService service = new ReconciliationGuardrailService();
 
-        StepVerifier.create(service.checkNegativePoolAllows(
+        StepVerifier.create(service.findActiveOverrideIfNegativePoolAllowed(
             GROUP_ID,
             MEMBER_ID,
             disbursement,
             poolBalance,
             overrideRepository
         ))
-            .expectError(ReconciliationGuardrailService.NegativePoolException.class)
+            .expectError(NegativePoolException.class)
             .verify();
+    }
+
+    @Test
+    public void findActiveOverrideDoesNotMutateOverride() {
+        ApprovedOverrideRepository overrideRepository = Mockito.mock(ApprovedOverrideRepository.class);
+        ApprovedOverride override = ApprovedOverride.approveForMember(
+            GROUP_ID,
+            MEMBER_ID,
+            BigDecimal.valueOf(150_000),
+            LocalDateTime.now().plusHours(2),
+            "treasurer@test.com",
+            "Emergency"
+        );
+
+        Mockito.when(overrideRepository.findActiveByGroupIdAndMemberId(GROUP_ID, MEMBER_ID))
+            .thenReturn(Flux.just(override));
+
+        BigDecimal poolBalance = BigDecimal.valueOf(50_000);
+        BigDecimal disbursement = BigDecimal.valueOf(100_000);
+
+        ReconciliationGuardrailService service = new ReconciliationGuardrailService();
+
+        // Service validates but does NOT call markUsed() (application layer responsibility)
+        StepVerifier.create(service.findActiveOverrideIfNegativePoolAllowed(
+            GROUP_ID,
+            MEMBER_ID,
+            disbursement,
+            poolBalance,
+            overrideRepository
+        ))
+            .assertNext(result -> {
+                assertTrue(result.isPresent());
+                // Override must remain ACTIVE (service is stateless)
+                assertEquals("ACTIVE", override.getStatus().name());
+            })
+            .verifyComplete();
     }
 
     @Test
@@ -191,7 +233,7 @@ public class ReconciliationGuardrailServiceTest {
         StepVerifier.create(service.checkVarianceBlocks(GROUP_ID, cycleRepository))
             .expectErrorSatisfies(e -> {
                 assertTrue(e.getMessage().contains("310000"));
-                assertTrue(e instanceof ReconciliationGuardrailService.VarianceUnresolvedException);
+                assertTrue(e instanceof VarianceUnresolvedException);
             })
             .verify();
     }

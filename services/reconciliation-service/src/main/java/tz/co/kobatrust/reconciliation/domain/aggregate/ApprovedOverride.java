@@ -10,6 +10,26 @@ import tz.co.kobatrust.reconciliation.domain.event.NegativePoolOverrideApproved;
 import tz.co.kobatrust.reconciliation.domain.event.NegativePoolOverrideUsed;
 import tz.co.kobatrust.reconciliation.domain.value.OverrideStatus;
 
+/**
+ * ApprovedOverride aggregate: manages negative-pool disbursement exceptions with time-based expiry.
+ *
+ * INVARIANTS:
+ * 1. disbursementAmount > 0 (enforced at factory)
+ * 2. expiresAt > now at creation time (enforced at factory)
+ * 3. An override can ONLY be used once (status: ACTIVE → USED)
+ * 4. Once status is USED or EXPIRED, it cannot be reactivated
+ * 5. isActive() = (status == ACTIVE AND !isExpired()) — used by repository queries
+ * 6. Each override is per member, per group, with a fixed expiry window
+ *
+ * FLOW:
+ * - Factory: approveForMember() creates ACTIVE override, emits NegativePoolOverrideApproved
+ * - Domain service (ReconciliationGuardrailService) returns this override without mutating
+ * - Application layer (use case) calls markUsed() + repository.save() atomically
+ * - markUsed() changes status to USED, emits NegativePoolOverrideUsed (idempotent safe)
+ *
+ * CRITICAL: markUsed() is called ONLY by application layer, NOT by domain service.
+ * This ensures overrides cannot be reused across multiple disbursement transactions.
+ */
 public class ApprovedOverride {
 
     private final UUID id;
