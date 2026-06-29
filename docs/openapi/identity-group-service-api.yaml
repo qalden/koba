@@ -1,22 +1,22 @@
-openapi: 3.0.0
+openapi: 3.0.1
 info:
-  title: Identity & Group Service API
-  description: Members, groups, roles, and rules management
+  title: Identity-Group Service API
+  description: Member and group management for KobaTrust peer savings groups
   version: 1.0.0
 
 servers:
+  - url: http://localhost:8081
+    description: Development server (direct)
   - url: http://localhost:8080/api
-    description: Local development (via gateway)
-  - url: http://identity-group-service:8081/api
-    description: Direct service access
+    description: Development server (via gateway)
 
 paths:
-  /members:
+  /api/members:
     post:
       summary: Create a new member
-      operationId: createMember
       tags:
         - Members
+      operationId: createMember
       requestBody:
         required: true
         content:
@@ -25,19 +25,53 @@ paths:
               $ref: '#/components/schemas/CreateMemberRequest'
       responses:
         '201':
-          description: Member created
+          description: Member created successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MemberResponse'
+        '400':
+          description: Invalid request data
+
+  /api/members/{id}:
     get:
-      summary: List members
-      operationId: listMembers
+      summary: Get member by ID
       tags:
         - Members
+      operationId: getMember
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       responses:
         '200':
-          description: List of members
+          description: Member found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberResponse'
+        '404':
+          description: Member not found
+
+  /api/members/group/{groupId}:
+    get:
+      summary: List members in a group
+      tags:
+        - Members
+      operationId: listMembersInGroup
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Members list retrieved
           content:
             application/json:
               schema:
@@ -45,12 +79,35 @@ paths:
                 items:
                   $ref: '#/components/schemas/MemberResponse'
 
-  /groups:
+  /api/members/{id}/suspend:
+    put:
+      summary: Suspend a member
+      tags:
+        - Members
+      operationId: suspendMember
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Member suspended successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberResponse'
+        '404':
+          description: Member not found
+
+  /api/groups:
     post:
       summary: Create a new group
-      operationId: createGroup
       tags:
         - Groups
+      operationId: createGroup
       requestBody:
         required: true
         content:
@@ -59,18 +116,20 @@ paths:
               $ref: '#/components/schemas/CreateGroupRequest'
       responses:
         '201':
-          description: Group created
+          description: Group created successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/GroupResponse'
+        '400':
+          description: Invalid request data
 
-  /groups/{groupId}/rules:
+  /api/groups/{groupId}/roles:
     post:
-      summary: Update group rules
-      operationId: updateGroupRules
+      summary: Assign role to member
       tags:
         - Groups
+      operationId: assignRole
       parameters:
         - name: groupId
           in: path
@@ -83,10 +142,18 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateGroupRulesRequest'
+              $ref: '#/components/schemas/AssignRoleRequest'
       responses:
-        '200':
-          description: Rules updated
+        '201':
+          description: Role assigned successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupRoleResponse'
+        '400':
+          description: Invalid request data
+        '404':
+          description: Member or group not found
 
 components:
   schemas:
@@ -96,6 +163,7 @@ components:
         - groupId
         - name
         - email
+        - phone
       properties:
         groupId:
           type: string
@@ -121,19 +189,53 @@ components:
           type: string
         email:
           type: string
+        phone:
+          type: string
         status:
           type: string
-          enum: [ACTIVE, SUSPENDED]
+          enum:
+            - ACTIVE
+            - SUSPENDED
+
+    ListMembersInGroupRequest:
+      type: object
+      required:
+        - groupId
+      properties:
+        groupId:
+          type: string
+          format: uuid
+
+    SuspendMemberRequest:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          format: uuid
 
     CreateGroupRequest:
       type: object
       required:
         - name
+        - loanLimit
         - contributionAmount
+        - interestRatePercent
+        - penaltyPercent
       properties:
         name:
           type: string
+        loanLimit:
+          type: number
+          format: decimal
         contributionAmount:
+          type: number
+          format: decimal
+        interestRatePercent:
+          type: number
+          format: decimal
+        penaltyPercent:
           type: number
           format: decimal
 
@@ -145,20 +247,54 @@ components:
           format: uuid
         name:
           type: string
+        loanLimit:
+          type: number
+          format: decimal
         contributionAmount:
           type: number
           format: decimal
         interestRatePercent:
           type: number
-        cycleDays:
-          type: integer
+          format: decimal
+        penaltyPercent:
+          type: number
+          format: decimal
 
-    UpdateGroupRulesRequest:
+    AssignRoleRequest:
+      type: object
+      required:
+        - memberId
+        - groupId
+        - role
+      properties:
+        memberId:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum:
+            - MEMBER
+            - TREASURER
+            - ADMIN
+
+    GroupRoleResponse:
       type: object
       properties:
-        interestRatePercent:
-          type: number
-        cycleDays:
-          type: integer
-        penaltyPercentPerCycle:
-          type: number
+        id:
+          type: string
+          format: uuid
+        memberId:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum:
+            - MEMBER
+            - TREASURER
+            - ADMIN
