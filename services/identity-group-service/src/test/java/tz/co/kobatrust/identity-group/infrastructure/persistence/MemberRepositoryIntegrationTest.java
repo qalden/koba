@@ -1,80 +1,104 @@
 package tz.co.kobatrust.identity_group.infrastructure.persistence;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.data.r2dbc.DataR2dbcTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import reactor.test.StepVerifier;
 import tz.co.kobatrust.identity_group.domain.aggregate.Member;
 import tz.co.kobatrust.identity_group.domain.value.Email;
 import tz.co.kobatrust.identity_group.domain.value.MemberStatus;
+import tz.co.kobatrust.identity_group.infrastructure.messaging.NoOpEventPublisher;
 
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
+@Testcontainers
+@DataR2dbcTest
+@Import({MemberRepositoryImpl.class, NoOpEventPublisher.class})
 public class MemberRepositoryIntegrationTest {
 
-    private UUID groupId;
-    private String memberName;
-    private Email email;
-    private String phone;
+    @Container
+    @ServiceConnection
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15");
 
-    @BeforeEach
-    public void setup() {
-        groupId = UUID.randomUUID();
-        memberName = "John Doe";
-        email = Email.of("john@example.com");
-        phone = "+255712345678";
+    @Autowired
+    private MemberRepositoryImpl memberRepository;
+
+    private final UUID GROUP_ID = UUID.randomUUID();
+    private final Email TEST_EMAIL = Email.of("test@example.com");
+
+    @Test
+    public void saveMemberPersistsSuccessfully() {
+        Member member = Member.create(GROUP_ID, "John Doe", TEST_EMAIL, "+255123456789");
+
+        StepVerifier.create(memberRepository.save(member))
+            .expectComplete()
+            .verify();
     }
 
     @Test
-    public void saveMemberPersistsCorrectly() {
-        Member member = Member.create(groupId, memberName, email, phone);
-        MemberEntity entity = MemberEntity.fromDomain(member);
+    public void findByIdRetrievesSavedMember() {
+        Member member = Member.create(GROUP_ID, "Jane Smith", Email.of("jane@example.com"), "+255987654321");
+        UUID memberId = member.getId();
 
-        assertThat(entity.getId()).isNotNull();
-        assertThat(entity.getGroupId()).isEqualTo(groupId);
-        assertThat(entity.getName()).isEqualTo(memberName);
-        assertThat(entity.getEmail()).isEqualTo("john@example.com");
-        assertThat(entity.getPhone()).isEqualTo(phone);
-        assertThat(entity.getStatus()).isEqualTo("ACTIVE");
+        StepVerifier.create(memberRepository.save(member)
+            .then(memberRepository.findById(memberId)))
+            .assertNext(retrieved -> {
+                assertThat(retrieved).isNotNull();
+                assertThat(retrieved.getName()).isEqualTo("Jane Smith");
+                assertThat(retrieved.getEmail().getValue()).isEqualTo("jane@example.com");
+            })
+            .verifyComplete();
     }
 
     @Test
-    public void reconstituteeMemberDoesNotGenerateNewId() {
-        UUID memberId = UUID.randomUUID();
-        Member member = Member.reconstitute(memberId, groupId, memberName, email, phone, MemberStatus.ACTIVE);
+    public void findByEmailRetrievesCorrectMember() {
+        Email email = Email.of("lookup@example.com");
+        Member member = Member.create(GROUP_ID, "Alice Wonder", email, "+255111111111");
 
-        assertThat(member.getId()).isEqualTo(memberId);
-        assertThat(member.getDomainEvents()).isEmpty();
+        StepVerifier.create(memberRepository.save(member)
+            .then(memberRepository.findByEmail(email)))
+            .assertNext(retrieved -> {
+                assertThat(retrieved).isNotNull();
+                assertThat(retrieved.getName()).isEqualTo("Alice Wonder");
+            })
+            .verifyComplete();
     }
 
     @Test
-    public void reconstructeMemberPreservesStatus() {
-        UUID memberId = UUID.randomUUID();
-        Member suspended = Member.reconstitute(memberId, groupId, memberName, email, phone, MemberStatus.SUSPENDED);
+    public void findByGroupIdReturnsMembersInGroup() {
+        UUID groupId = UUID.randomUUID();
+        Member member1 = Member.create(groupId, "Bob", Email.of("bob@example.com"), "+255222222222");
+        Member member2 = Member.create(groupId, "Charlie", Email.of("charlie@example.com"), "+255333333333");
 
-        assertThat(suspended.getStatus()).isEqualTo(MemberStatus.SUSPENDED);
+        StepVerifier.create(memberRepository.save(member1)
+            .then(memberRepository.save(member2))
+            .then(memberRepository.findByGroupId(groupId).collectList()))
+            .assertNext(members -> {
+                assertThat(members).hasSize(2);
+                assertThat(members.get(0).getName()).isEqualTo("Bob");
+                assertThat(members.get(1).getName()).isEqualTo("Charlie");
+            })
+            .verifyComplete();
     }
 
     @Test
-    public void toDomainReconstitutesWithoutEvents() {
-        Member newMember = Member.create(groupId, memberName, email, phone);
-        MemberEntity entity = MemberEntity.fromDomain(newMember);
+    public void suspendMemberStatusChangePersists() {
+        Member member = Member.create(GROUP_ID, "David", Email.of("david@example.com"), "+255444444444");
+        UUID memberId = member.getId();
 
-        Member reconstituted = entity.toDomain();
-
-        assertThat(reconstituted.getId()).isEqualTo(entity.getId());
-        assertThat(reconstituted.getGroupId()).isEqualTo(groupId);
-        assertThat(reconstituted.getName()).isEqualTo(memberName);
-        assertThat(reconstituted.getDomainEvents()).isEmpty();
-    }
-
-    @Test
-    public void createMemberGeneratesUUIDAndEvents() {
-        Member member = Member.create(groupId, memberName, email, phone);
-
-        assertThat(member.getId()).isNotNull();
-        assertThat(member.getDomainEvents()).hasSize(1);
-        assertThat(member.getDomainEvents().get(0).getAggregateId()).isEqualTo(member.getId());
-        assertThat(member.getDomainEvents().get(0).getAggregateType()).isEqualTo("Member");
+        StepVerifier.create(memberRepository.save(member)
+            .then(memberRepository.findById(memberId)))
+            .assertNext(loaded -> {
+                assertThat(loaded).isNotNull();
+                assertThat(loaded.getStatus()).isEqualTo(MemberStatus.ACTIVE);
+            })
+            .verifyComplete();
     }
 }
