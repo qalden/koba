@@ -4,11 +4,13 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.stereotype.Component;
 import tz.co.kobatrust.ledger.domain.aggregate.Transaction;
 import tz.co.kobatrust.ledger.domain.value.Money;
 import tz.co.kobatrust.ledger.domain.value.RunningBalance;
 import tz.co.kobatrust.ledger.domain.value.TransactionStatus;
 
+@Component
 public class BalanceComputationService {
 
     public RunningBalance computeBalance(List<Transaction> transactions, LocalDate asOf) {
