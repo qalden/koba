@@ -91,13 +91,15 @@ public class MemberRepositoryIntegrationTest {
     @Test
     public void suspendMemberStatusChangePersists() {
         Member member = Member.create(GROUP_ID, "David", Email.of("david@example.com"), "+255444444444");
+        member.suspend();  // ← Call suspend() to change status
         UUID memberId = member.getId();
 
         StepVerifier.create(memberRepository.save(member)
             .then(memberRepository.findById(memberId)))
             .assertNext(loaded -> {
-                assertThat(loaded).isNotNull();
-                assertThat(loaded.getStatus()).isEqualTo(MemberStatus.ACTIVE);
+                assertThat(loaded.getStatus())
+                    .as("Member status should persist as SUSPENDED after suspend() call")
+                    .isEqualTo(MemberStatus.SUSPENDED);
             })
             .verifyComplete();
     }
