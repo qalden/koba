@@ -1,0 +1,3 @@
+-- Seed data for development (optional)
+-- This file can be populated with sample data for local development
+-- Currently empty - add test data as needed for development
