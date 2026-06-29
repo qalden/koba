@@ -145,7 +145,7 @@ class ReconciliationControllerTest {
                 "Emergency"
             ))
             .exchange()
-            .expectStatus().isOk();
+            .expectStatus().isCreated();
     }
 
     @Test

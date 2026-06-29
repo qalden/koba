@@ -1,0 +1,374 @@
+openapi: 3.0.0
+info:
+  title: Reconciliation Service API
+  description: Book-vs-bank variance resolution and negative pool guardrails
+  version: 1.0.0
+  contact:
+    name: KobaTrust Team
+
+servers:
+  - url: http://localhost:8084/api
+    description: Local development (reconciliation service)
+  - url: http://reconciliation-service:8084/api
+    description: Direct service access
+
+paths:
+  /reconciliation/sync:
+    post:
+      summary: Sync external balance and compute variance
+      operationId: syncExternalBalance
+      tags:
+        - Reconciliation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncExternalBalanceRequest'
+      responses:
+        '200':
+          description: External balance synced successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncExternalBalanceResponse'
+        '404':
+          description: Group not found
+        '422':
+          description: Balance computation failed
+
+  /reconciliation/resolve:
+    post:
+      summary: Resolve unresolved variance
+      operationId: resolveVariance
+      tags:
+        - Reconciliation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolveVarianceRequest'
+      responses:
+        '200':
+          description: Variance resolved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResolveVarianceResponse'
+        '404':
+          description: Reconciliation cycle not found
+        '409':
+          description: Variance already resolved
+
+  /reconciliation/variance-block-status:
+    get:
+      summary: Check if unresolved variance blocks operations
+      operationId: checkVarianceBlocks
+      tags:
+        - Reconciliation
+      parameters:
+        - name: groupId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Variance status checked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckVarianceBlocksResponse'
+        '409':
+          description: Unresolved variance blocks operations
+
+  /reconciliation/negative-pool-override:
+    post:
+      summary: Approve a negative pool disbursement override
+      operationId: approveLoanDisbursementWithNegativePoolOverride
+      tags:
+        - Overrides
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApproveLoanDisbursementWithNegativePoolOverrideRequest'
+      responses:
+        '201':
+          description: Override approved and created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApproveOverrideResponse'
+        '400':
+          description: Invalid amount or expiration time
+        '404':
+          description: Member not found
+
+  /reconciliation/check-negative-pool:
+    post:
+      summary: Check if proposed disbursement can proceed (marks override as used if needed)
+      operationId: checkNegativePoolAllows
+      tags:
+        - Overrides
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckNegativePoolAllowsRequest'
+      responses:
+        '200':
+          description: Negative pool check completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckNegativePoolAllowsResponse'
+        '422':
+          description: Negative pool would result and no valid override exists
+
+  /reconciliation/status:
+    get:
+      summary: Get current reconciliation status and active overrides
+      operationId: getReconciliationStatus
+      tags:
+        - Reconciliation
+      parameters:
+        - name: groupId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Reconciliation status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetReconciliationStatusResponse'
+        '404':
+          description: Group not found
+
+components:
+  schemas:
+    SyncExternalBalanceRequest:
+      type: object
+      required:
+        - groupId
+        - externalBalance
+      properties:
+        groupId:
+          type: string
+          format: uuid
+          example: 550e8400-e29b-41d4-a716-446655440000
+        externalBalance:
+          type: number
+          format: decimal
+          example: 1500000.00
+          description: Balance from M-Koba/M-Pesa
+
+    SyncExternalBalanceResponse:
+      type: object
+      properties:
+        groupId:
+          type: string
+          format: uuid
+        variance:
+          type: number
+          format: decimal
+          description: externalBalance - bookBalance
+        status:
+          type: string
+          enum: [PENDING, RESOLVED]
+
+    ResolveVarianceRequest:
+      type: object
+      required:
+        - groupId
+        - resolutionNotes
+      properties:
+        groupId:
+          type: string
+          format: uuid
+        resolutionNotes:
+          type: string
+          example: Manual adjustment after bank reconciliation
+
+    ResolveVarianceResponse:
+      type: object
+      properties:
+        groupId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [RESOLVED, APPROVED_WITH_OVERRIDE]
+        resolvedAt:
+          type: string
+          format: date-time
+
+    CheckVarianceBlocksResponse:
+      type: object
+      properties:
+        allowed:
+          type: boolean
+          description: True if no unresolved variance blocks; false means operations blocked
+        checkedAt:
+          type: string
+          format: date-time
+
+    ApproveLoanDisbursementWithNegativePoolOverrideRequest:
+      type: object
+      required:
+        - groupId
+        - memberId
+        - disbursementAmount
+        - expiresAt
+        - approvedBy
+        - reason
+      properties:
+        groupId:
+          type: string
+          format: uuid
+        memberId:
+          type: string
+          format: uuid
+        disbursementAmount:
+          type: number
+          format: decimal
+          example: 100000.00
+          description: Amount this member can borrow against negative pool
+        expiresAt:
+          type: string
+          format: date-time
+          description: Expiration time for this override
+        approvedBy:
+          type: string
+          example: treasurer
+          description: Approver role/name
+        reason:
+          type: string
+          example: Emergency medical expense
+
+    ApproveOverrideResponse:
+      type: object
+      properties:
+        overrideId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [ACTIVE, EXPIRED, USED]
+        expiresAt:
+          type: string
+          format: date-time
+
+    CheckNegativePoolAllowsRequest:
+      type: object
+      required:
+        - groupId
+        - memberId
+        - proposedDisbursement
+        - currentPoolBalance
+      properties:
+        groupId:
+          type: string
+          format: uuid
+        memberId:
+          type: string
+          format: uuid
+        proposedDisbursement:
+          type: number
+          format: decimal
+          example: 75000.00
+        currentPoolBalance:
+          type: number
+          format: decimal
+          example: 50000.00
+
+    CheckNegativePoolAllowsResponse:
+      type: object
+      properties:
+        allowed:
+          type: boolean
+          description: True if disbursement can proceed (pool stays positive or override valid and marked used)
+        overrideUsed:
+          type: boolean
+          description: True if an override was marked as used to allow this disbursement
+        overrideId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of override marked used, if any
+
+    ReconciliationCycleResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        bookBalance:
+          type: number
+          format: decimal
+        externalBalance:
+          type: number
+          format: decimal
+        variance:
+          type: number
+          format: decimal
+        status:
+          type: string
+          enum: [PENDING, RESOLVED, APPROVED_WITH_OVERRIDE]
+        syncedAt:
+          type: string
+          format: date-time
+        resolvedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    ApprovedOverrideResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        memberId:
+          type: string
+          format: uuid
+        disbursementAmount:
+          type: number
+          format: decimal
+        status:
+          type: string
+          enum: [ACTIVE, EXPIRED, USED]
+        expiresAt:
+          type: string
+          format: date-time
+        approvedAt:
+          type: string
+          format: date-time
+
+    GetReconciliationStatusResponse:
+      type: object
+      properties:
+        groupId:
+          type: string
+          format: uuid
+        latestCycle:
+          $ref: '#/components/schemas/ReconciliationCycleResponse'
+        activeOverrides:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApprovedOverrideResponse'
+          description: Only ACTIVE overrides (not EXPIRED or USED)
