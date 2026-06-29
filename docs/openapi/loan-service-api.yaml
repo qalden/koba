@@ -1,0 +1,187 @@
+openapi: 3.0.0
+info:
+  title: Loan Service API
+  description: Loan register, interest accrual, penalties, ageing
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080/api
+    description: Local development (via gateway)
+  - url: http://loan-service:8083/api
+    description: Direct service access
+
+paths:
+  /loans:
+    post:
+      summary: Create a new loan
+      operationId: createLoan
+      tags:
+        - Loans
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLoanRequest'
+      responses:
+        '201':
+          description: Loan created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanResponse'
+    get:
+      summary: List loans
+      operationId: listLoans
+      tags:
+        - Loans
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [ACTIVE, OVERDUE, SETTLED, DEFAULTED]
+      responses:
+        '200':
+          description: List of loans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LoanResponse'
+
+  /loans/{loanId}:
+    get:
+      summary: Get loan details
+      operationId: getLoan
+      tags:
+        - Loans
+      parameters:
+        - name: loanId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Loan details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanDetailResponse'
+
+  /loans/{loanId}/repay:
+    patch:
+      summary: Record repayment
+      operationId: recordRepayment
+      tags:
+        - Loans
+      parameters:
+        - name: loanId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepaymentRequest'
+      responses:
+        '200':
+          description: Repayment recorded
+
+components:
+  schemas:
+    CreateLoanRequest:
+      type: object
+      required:
+        - borrowerId
+        - groupId
+        - principal
+        - disbursementDate
+        - endDate
+      properties:
+        borrowerId:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        principal:
+          type: number
+          format: decimal
+        disbursementDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+
+    LoanResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        borrowerId:
+          type: string
+          format: uuid
+        principal:
+          type: number
+          format: decimal
+        status:
+          type: string
+          enum: [ACTIVE, OVERDUE, SETTLED, DEFAULTED]
+        disbursementDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+
+    LoanDetailResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        borrowerId:
+          type: string
+          format: uuid
+        principal:
+          type: number
+          format: decimal
+        status:
+          type: string
+        totalInterestDue:
+          type: number
+          format: decimal
+        totalInterestPaid:
+          type: number
+          format: decimal
+        totalPenaltiesDue:
+          type: number
+          format: decimal
+        totalPenaltiesPaid:
+          type: number
+          format: decimal
+        daysOverdue:
+          type: integer
+
+    RepaymentRequest:
+      type: object
+      required:
+        - amount
+        - repaidAt
+      properties:
+        amount:
+          type: number
+          format: decimal
+        repaidAt:
+          type: string
+          format: date

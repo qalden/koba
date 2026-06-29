@@ -1,0 +1,164 @@
+openapi: 3.0.0
+info:
+  title: Identity & Group Service API
+  description: Members, groups, roles, and rules management
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080/api
+    description: Local development (via gateway)
+  - url: http://identity-group-service:8081/api
+    description: Direct service access
+
+paths:
+  /members:
+    post:
+      summary: Create a new member
+      operationId: createMember
+      tags:
+        - Members
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMemberRequest'
+      responses:
+        '201':
+          description: Member created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberResponse'
+    get:
+      summary: List members
+      operationId: listMembers
+      tags:
+        - Members
+      responses:
+        '200':
+          description: List of members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MemberResponse'
+
+  /groups:
+    post:
+      summary: Create a new group
+      operationId: createGroup
+      tags:
+        - Groups
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGroupRequest'
+      responses:
+        '201':
+          description: Group created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupResponse'
+
+  /groups/{groupId}/rules:
+    post:
+      summary: Update group rules
+      operationId: updateGroupRules
+      tags:
+        - Groups
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateGroupRulesRequest'
+      responses:
+        '200':
+          description: Rules updated
+
+components:
+  schemas:
+    CreateMemberRequest:
+      type: object
+      required:
+        - groupId
+        - name
+        - email
+      properties:
+        groupId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+
+    MemberResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+        status:
+          type: string
+          enum: [ACTIVE, SUSPENDED]
+
+    CreateGroupRequest:
+      type: object
+      required:
+        - name
+        - contributionAmount
+      properties:
+        name:
+          type: string
+        contributionAmount:
+          type: number
+          format: decimal
+
+    GroupResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        contributionAmount:
+          type: number
+          format: decimal
+        interestRatePercent:
+          type: number
+        cycleDays:
+          type: integer
+
+    UpdateGroupRulesRequest:
+      type: object
+      properties:
+        interestRatePercent:
+          type: number
+        cycleDays:
+          type: integer
+        penaltyPercentPerCycle:
+          type: number

@@ -1,0 +1,195 @@
+openapi: 3.0.0
+info:
+  title: Ledger Service API
+  description: Transaction journal and running balance (system of record)
+  version: 1.0.0
+  contact:
+    name: KobaTrust Team
+
+servers:
+  - url: http://localhost:8080/api
+    description: Local development (via gateway)
+  - url: http://ledger-service:8082/api
+    description: Direct service access
+
+paths:
+  /transactions:
+    post:
+      summary: Post a transaction
+      operationId: postTransaction
+      tags:
+        - Transactions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostTransactionRequest'
+      responses:
+        '201':
+          description: Transaction posted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+        '409':
+          description: Variance unresolved (guardrail blocked)
+        '422':
+          description: Negative pool disbursement (guardrail blocked)
+    get:
+      summary: List transactions
+      operationId: getTransactions
+      tags:
+        - Transactions
+      parameters:
+        - name: memberId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [CONTRIBUTION, LOAN_DISBURSEMENT, REPAYMENT, INTEREST_ACCRUAL, PENALTY_ACCRUAL, RECONCILIATION_ADJ]
+      responses:
+        '200':
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TransactionResponse'
+
+  /balance:
+    get:
+      summary: Get current running balance
+      operationId: getBalance
+      tags:
+        - Balance
+      responses:
+        '200':
+          description: Running balance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BalanceResponse'
+
+  /variance:
+    get:
+      summary: Get current book-vs-bank variance
+      operationId: getVariance
+      tags:
+        - Variance
+      responses:
+        '200':
+          description: Variance information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VarianceResponse'
+
+components:
+  schemas:
+    PostTransactionRequest:
+      type: object
+      required:
+        - groupId
+        - memberId
+        - type
+        - amount
+        - postedAt
+      properties:
+        groupId:
+          type: string
+          format: uuid
+        memberId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [CONTRIBUTION, LOAN_DISBURSEMENT, REPAYMENT, INTEREST_ACCRUAL, PENALTY_ACCRUAL, RECONCILIATION_ADJ]
+        amount:
+          type: number
+          format: decimal
+          example: 50000.00
+        referenceLoanId:
+          type: string
+          format: uuid
+        notes:
+          type: string
+
+    TransactionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        memberId:
+          type: string
+          format: uuid
+        type:
+          type: string
+        amount:
+          type: number
+          format: decimal
+        status:
+          type: string
+          enum: [PENDING, POSTED, REVERSED]
+        postedAt:
+          type: string
+          format: date-time
+
+    BalanceResponse:
+      type: object
+      properties:
+        groupId:
+          type: string
+          format: uuid
+        poolBalance:
+          type: number
+          format: decimal
+        totalContributions:
+          type: number
+          format: decimal
+        totalLoansDisbursed:
+          type: number
+          format: decimal
+        totalRepayments:
+          type: number
+          format: decimal
+        totalInterestAccrued:
+          type: number
+          format: decimal
+        totalPenaltiesAccrued:
+          type: number
+          format: decimal
+
+    VarianceResponse:
+      type: object
+      properties:
+        cycleId:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        bookBalance:
+          type: number
+          format: decimal
+        mKobaBalance:
+          type: number
+          format: decimal
+        variance:
+          type: number
+          format: decimal
+        status:
+          type: string
+          enum: [UNRESOLVED, RESOLVED, OVERRIDDEN]
+        resolvedAt:
+          type: string
+          format: date-time
