@@ -5,7 +5,7 @@ spring:
     config:
       server:
         git:
-          uri: file:///config-repo
+          uri: ${CONFIG_GIT_URI:file:///config-repo}
           search-paths: "/"
   profiles:
     active: dev

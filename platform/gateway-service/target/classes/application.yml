@@ -32,18 +32,6 @@ spring:
             - Path=/api/reconciliation/**,/api/variance/**
           filters:
             - StripPrefix=1
-    discovery:
-      client:
-        simple:
-          instances:
-            identity-group-service:
-              - uri: http://identity-group-service:8081
-            ledger-service:
-              - uri: http://ledger-service:8082
-            loan-service:
-              - uri: http://loan-service:8083
-            reconciliation-service:
-              - uri: http://reconciliation-service:8084
 
 server:
   port: 8080
