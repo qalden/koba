@@ -30,6 +30,8 @@ public class AttributionService {
 
 			if ("CONTRIBUTION".equals(type)) {
 				builder.addContribution(amount);
+			} else if ("LOAN_REQUEST".equals(type)) {
+				builder.addLoanRequest(amount);
 			} else if ("LOAN_DISBURSEMENT".equals(type)) {
 				builder.addLoanDisbursement(amount);
 			} else if ("LOAN_REPAYMENT".equals(type)) {
@@ -64,6 +66,10 @@ public class AttributionService {
 
 		void addContribution(BigDecimal amount) {
 			this.totalContributions = this.totalContributions.add(amount);
+		}
+
+		void addLoanRequest(BigDecimal amount) {
+			this.totalLoansRequested = this.totalLoansRequested.add(amount);
 		}
 
 		void addLoanDisbursement(BigDecimal amount) {

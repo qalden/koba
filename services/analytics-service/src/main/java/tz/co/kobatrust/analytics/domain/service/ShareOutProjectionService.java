@@ -67,7 +67,6 @@ public class ShareOutProjectionService {
 
 			return ShareOutProjection.of(
 				memberId,
-				"", // name will be populated from identity service
 				Money.of(currentPoolBalance),
 				Money.of(totalContributions),
 				Money.of(memberShare)

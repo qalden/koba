@@ -50,6 +50,7 @@ public final class MemberStats {
         if (o == null || getClass() != o.getClass()) return false;
         MemberStats that = (MemberStats) o;
         return Objects.equals(memberId, that.memberId)
+            && Objects.equals(memberName, that.memberName)
             && Objects.equals(totalContributions, that.totalContributions)
             && Objects.equals(totalInterestEarned, that.totalInterestEarned)
             && Objects.equals(totalLoansRequested, that.totalLoansRequested)
@@ -60,7 +61,7 @@ public final class MemberStats {
 
     @Override
     public int hashCode() {
-        return Objects.hash(memberId, totalContributions, totalInterestEarned,
+        return Objects.hash(memberId, memberName, totalContributions, totalInterestEarned,
             totalLoansRequested, totalLoansDisbursed, totalRepaid, totalPenalties);
     }
 }

@@ -132,4 +132,30 @@ public class MemberStatsTest {
 
         assertNotEquals(stats1, stats2);
     }
+
+    @Test
+    public void differentMemberNamesAreNotEqual() {
+        UUID memberId = UUID.randomUUID();
+        MemberStats stats1 = MemberStats.of(
+            memberId, "Alice",
+            Money.of(BigDecimal.valueOf(10000)),
+            Money.of(BigDecimal.valueOf(500)),
+            Money.zero(),
+            Money.zero(),
+            Money.zero(),
+            Money.of(BigDecimal.valueOf(100))
+        );
+
+        MemberStats stats2 = MemberStats.of(
+            memberId, "Bob",
+            Money.of(BigDecimal.valueOf(10000)),
+            Money.of(BigDecimal.valueOf(500)),
+            Money.zero(),
+            Money.zero(),
+            Money.zero(),
+            Money.of(BigDecimal.valueOf(100))
+        );
+
+        assertNotEquals(stats1, stats2);
+    }
 }

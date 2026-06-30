@@ -19,11 +19,10 @@ public class ShareOutProjectionTest {
         Money projected = Money.of(BigDecimal.valueOf(55000));
 
         ShareOutProjection projection = ShareOutProjection.of(
-            memberId, "Alice", poolBalance, futureContribs, projected
+            memberId, poolBalance, futureContribs, projected
         );
 
         assertEquals(memberId, projection.getMemberId());
-        assertEquals("Alice", projection.getMemberName());
         assertEquals(projected, projection.getProjectedShareOutAmount());
     }
 
@@ -31,14 +30,14 @@ public class ShareOutProjectionTest {
     public void shareOutProjectionEquality() {
         UUID memberId = UUID.randomUUID();
         ShareOutProjection p1 = ShareOutProjection.of(
-            memberId, "Alice",
+            memberId,
             Money.of(BigDecimal.valueOf(50000)),
             Money.of(BigDecimal.valueOf(5000)),
             Money.of(BigDecimal.valueOf(55000))
         );
 
         ShareOutProjection p2 = ShareOutProjection.of(
-            memberId, "Alice",
+            memberId,
             Money.of(BigDecimal.valueOf(50000)),
             Money.of(BigDecimal.valueOf(5000)),
             Money.of(BigDecimal.valueOf(55000))
@@ -54,14 +53,14 @@ public class ShareOutProjectionTest {
         Money projected2 = Money.of(BigDecimal.valueOf(55000)); // scale 0
 
         ShareOutProjection p1 = ShareOutProjection.of(
-            memberId, "Alice",
+            memberId,
             Money.of(BigDecimal.valueOf(50000)),
             Money.of(BigDecimal.valueOf(5000)),
             projected1
         );
 
         ShareOutProjection p2 = ShareOutProjection.of(
-            memberId, "Alice",
+            memberId,
             Money.of(BigDecimal.valueOf(50000)),
             Money.of(BigDecimal.valueOf(5000)),
             projected2
@@ -74,14 +73,14 @@ public class ShareOutProjectionTest {
     public void shareOutDifferentProjectionsNotEqual() {
         UUID memberId = UUID.randomUUID();
         ShareOutProjection p1 = ShareOutProjection.of(
-            memberId, "Alice",
+            memberId,
             Money.of(BigDecimal.valueOf(50000)),
             Money.of(BigDecimal.valueOf(5000)),
             Money.of(BigDecimal.valueOf(55000))
         );
 
         ShareOutProjection p2 = ShareOutProjection.of(
-            memberId, "Alice",
+            memberId,
             Money.of(BigDecimal.valueOf(50000)),
             Money.of(BigDecimal.valueOf(5000)),
             Money.of(BigDecimal.valueOf(50000))

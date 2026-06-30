@@ -15,6 +15,6 @@ public class ExportReportUseCase {
 	}
 
 	public Mono<byte[]> execute(ExportReportRequest request) {
-		return Mono.fromCallable(() -> reportExportService.exportReport(request.reportType(), request.format()));
+		return Mono.fromCallable(() -> reportExportService.exportReport(request.groupId(), request.reportType(), request.format()));
 	}
 }
