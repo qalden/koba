@@ -16,6 +16,10 @@ public final class Arrears {
         if (memberArrearsCount < 0 || maxDaysOverdue < 0) {
             throw new IllegalArgumentException("Counts cannot be negative");
         }
+        if (memberArrearsCount == 0 && (totalOutstanding.isPositive() || maxDaysOverdue > 0)) {
+            throw new IllegalArgumentException(
+                "Non-zero outstanding or days overdue requires a positive arrears count");
+        }
         this.memberId = memberId;
         this.totalOutstanding = totalOutstanding;
         this.memberArrearsCount = memberArrearsCount;

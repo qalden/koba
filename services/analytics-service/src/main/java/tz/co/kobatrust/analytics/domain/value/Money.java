@@ -20,6 +20,9 @@ public final class Money {
     }
 
     public static Money of(BigDecimal amount, String currency) {
+        if (currency == null || currency.isBlank()) {
+            throw new IllegalArgumentException("Currency must not be null or blank");
+        }
         return new Money(amount, currency);
     }
 

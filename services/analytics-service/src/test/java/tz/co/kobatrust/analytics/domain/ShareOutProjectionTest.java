@@ -69,4 +69,24 @@ public class ShareOutProjectionTest {
 
         assertEquals(p1, p2); // Must be equal despite different scales in Money
     }
+
+    @Test
+    public void shareOutDifferentProjectionsNotEqual() {
+        UUID memberId = UUID.randomUUID();
+        ShareOutProjection p1 = ShareOutProjection.of(
+            memberId, "Alice",
+            Money.of(BigDecimal.valueOf(50000)),
+            Money.of(BigDecimal.valueOf(5000)),
+            Money.of(BigDecimal.valueOf(55000))
+        );
+
+        ShareOutProjection p2 = ShareOutProjection.of(
+            memberId, "Alice",
+            Money.of(BigDecimal.valueOf(50000)),
+            Money.of(BigDecimal.valueOf(5000)),
+            Money.of(BigDecimal.valueOf(50000))
+        );
+
+        assertNotEquals(p1, p2);
+    }
 }

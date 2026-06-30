@@ -30,4 +30,11 @@ public class ArrearsTest {
         Arrears arrears = Arrears.of(memberId, Money.zero(), 0, 0);
         assertFalse(arrears.hasArrears());
     }
+
+    @Test
+    public void inconsistentStateThrowsException() {
+        UUID memberId = UUID.randomUUID();
+        assertThrows(IllegalArgumentException.class,
+            () -> Arrears.of(memberId, Money.of(BigDecimal.valueOf(50000)), 0, 90));
+    }
 }

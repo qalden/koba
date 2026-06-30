@@ -1,5 +1,6 @@
 package tz.co.kobatrust.analytics.domain.value;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -12,6 +13,12 @@ public final class LoanFunnel {
     private LoanFunnel(int requestedCount, int approvedCount, int disbursedCount, LocalDateTime asOf) {
         if (requestedCount < 0 || approvedCount < 0 || disbursedCount < 0) {
             throw new IllegalArgumentException("Counts cannot be negative");
+        }
+        if (approvedCount > requestedCount) {
+            throw new IllegalArgumentException("Approved count cannot exceed requested count");
+        }
+        if (disbursedCount > approvedCount) {
+            throw new IllegalArgumentException("Disbursed count cannot exceed approved count");
         }
         if (asOf == null) {
             throw new IllegalArgumentException("asOf date cannot be null");
@@ -42,14 +49,16 @@ public final class LoanFunnel {
         return asOf;
     }
 
-    public double getApprovalRate() {
-        if (requestedCount == 0) return 0.0;
-        return (double) approvedCount / requestedCount;
+    public BigDecimal getApprovalRate() {
+        if (requestedCount == 0) return BigDecimal.ZERO;
+        return BigDecimal.valueOf(approvedCount)
+            .divide(BigDecimal.valueOf(requestedCount), 4, java.math.RoundingMode.HALF_UP);
     }
 
-    public double getDisbursementRate() {
-        if (approvedCount == 0) return 0.0;
-        return (double) disbursedCount / approvedCount;
+    public BigDecimal getDisbursementRate() {
+        if (approvedCount == 0) return BigDecimal.ZERO;
+        return BigDecimal.valueOf(disbursedCount)
+            .divide(BigDecimal.valueOf(approvedCount), 4, java.math.RoundingMode.HALF_UP);
     }
 
     @Override

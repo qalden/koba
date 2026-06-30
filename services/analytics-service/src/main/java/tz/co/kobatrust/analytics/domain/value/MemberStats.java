@@ -49,11 +49,18 @@ public final class MemberStats {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         MemberStats that = (MemberStats) o;
-        return Objects.equals(memberId, that.memberId);
+        return Objects.equals(memberId, that.memberId)
+            && Objects.equals(totalContributions, that.totalContributions)
+            && Objects.equals(totalInterestEarned, that.totalInterestEarned)
+            && Objects.equals(totalLoansRequested, that.totalLoansRequested)
+            && Objects.equals(totalLoansDisbursed, that.totalLoansDisbursed)
+            && Objects.equals(totalRepaid, that.totalRepaid)
+            && Objects.equals(totalPenalties, that.totalPenalties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(memberId);
+        return Objects.hash(memberId, totalContributions, totalInterestEarned,
+            totalLoansRequested, totalLoansDisbursed, totalRepaid, totalPenalties);
     }
 }

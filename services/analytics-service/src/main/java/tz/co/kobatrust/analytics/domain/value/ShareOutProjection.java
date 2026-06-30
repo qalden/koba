@@ -35,11 +35,15 @@ public final class ShareOutProjection {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         ShareOutProjection that = (ShareOutProjection) o;
-        return Objects.equals(memberId, that.memberId);
+        return Objects.equals(memberId, that.memberId)
+            && Objects.equals(currentPoolBalance, that.currentPoolBalance)
+            && Objects.equals(expectedFutureContributions, that.expectedFutureContributions)
+            && Objects.equals(projectedShareOutAmount, that.projectedShareOutAmount);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(memberId);
+        return Objects.hash(memberId, currentPoolBalance,
+            expectedFutureContributions, projectedShareOutAmount);
     }
 }

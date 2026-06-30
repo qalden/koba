@@ -75,4 +75,16 @@ public class MoneyTest {
         Money m2 = Money.of(BigDecimal.valueOf(500)); // 500
         assertEquals(m1, m2); // must be equal despite different scales
     }
+
+    @Test
+    public void blankCurrencyThrowsException() {
+        assertThrows(IllegalArgumentException.class,
+            () -> Money.of(BigDecimal.valueOf(1000), ""));
+    }
+
+    @Test
+    public void whitespaceOnlyCurrencyThrowsException() {
+        assertThrows(IllegalArgumentException.class,
+            () -> Money.of(BigDecimal.valueOf(1000), "  "));
+    }
 }

@@ -80,4 +80,56 @@ public class MemberStatsTest {
         Money netPosition = stats.getNetPosition();
         assertTrue(netPosition.isZero());
     }
+
+    @Test
+    public void memberStatsStructuralEquality() {
+        UUID memberId = UUID.randomUUID();
+        MemberStats stats1 = MemberStats.of(
+            memberId, "Alice",
+            Money.of(BigDecimal.valueOf(10000)),
+            Money.of(BigDecimal.valueOf(500)),
+            Money.zero(),
+            Money.zero(),
+            Money.zero(),
+            Money.zero()
+        );
+
+        MemberStats stats2 = MemberStats.of(
+            memberId, "Alice",
+            Money.of(BigDecimal.valueOf(10000)),
+            Money.of(BigDecimal.valueOf(500)),
+            Money.zero(),
+            Money.zero(),
+            Money.zero(),
+            Money.zero()
+        );
+
+        assertEquals(stats1, stats2);
+    }
+
+    @Test
+    public void memberStatsDifferentContributionsNotEqual() {
+        UUID memberId = UUID.randomUUID();
+        MemberStats stats1 = MemberStats.of(
+            memberId, "Alice",
+            Money.of(BigDecimal.valueOf(10000)),
+            Money.zero(),
+            Money.zero(),
+            Money.zero(),
+            Money.zero(),
+            Money.zero()
+        );
+
+        MemberStats stats2 = MemberStats.of(
+            memberId, "Alice",
+            Money.of(BigDecimal.valueOf(5000)),
+            Money.zero(),
+            Money.zero(),
+            Money.zero(),
+            Money.zero(),
+            Money.zero()
+        );
+
+        assertNotEquals(stats1, stats2);
+    }
 }
