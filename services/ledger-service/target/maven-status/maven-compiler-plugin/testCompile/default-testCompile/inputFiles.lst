@@ -1,0 +1,7 @@
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/ledger-service/src/test/java/tz/co/kobatrust/ledger/infrastructure/TransactionRepositoryIntegrationTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/ledger-service/src/test/java/tz/co/kobatrust/ledger/domain/MoneyTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/ledger-service/src/test/java/tz/co/kobatrust/ledger/application/usecase/GetBalanceUseCaseTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/ledger-service/src/test/java/tz/co/kobatrust/ledger/application/usecase/ListTransactionsUseCaseTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/ledger-service/src/test/java/tz/co/kobatrust/ledger/application/usecase/RecordTransactionUseCaseTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/ledger-service/src/test/java/tz/co/kobatrust/ledger/domain/TransactionTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/ledger-service/src/test/java/tz/co/kobatrust/ledger/domain/BalanceComputationServiceTest.java

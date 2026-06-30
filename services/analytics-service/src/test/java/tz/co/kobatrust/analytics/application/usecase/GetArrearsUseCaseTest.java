@@ -92,9 +92,9 @@ public class GetArrearsUseCaseTest {
 				assertThat(response.memberArrears().get(0).memberId()).isEqualTo(memberId);
 				assertThat(response.memberArrears().get(0).memberName()).isEqualTo("Member Name");
 
-				// Total outstanding should only include the in-group loan
-				// loanInGroup: principal=10000 + interest=500 + penalties=100 = 10600
-				BigDecimal expectedTotal = new BigDecimal("10600");
+				// Total outstanding should only include interest + penalties for in-group loan (NOT principal)
+				// loanInGroup: interest=500 + penalties=100 = 600
+				BigDecimal expectedTotal = new BigDecimal("600");
 				assertThat(response.totalOutstandingAcrossGroup()).isEqualTo(expectedTotal);
 
 				// Verify arrears count (only 1 overdue loan in requested group)
@@ -168,17 +168,19 @@ public class GetArrearsUseCaseTest {
 					.filter(a -> a.memberId().equals(member1Id))
 					.findFirst();
 				assertThat(member1Arrears).isPresent();
-				assertThat(member1Arrears.get().totalOutstanding()).isEqualTo(new BigDecimal("8480")); // 8000 + 400 + 80
+				// Outstanding = interest + penalties only (NOT principal)
+				assertThat(member1Arrears.get().totalOutstanding()).isEqualTo(new BigDecimal("480")); // 400 + 80
 
 				// Find member 2's arrears
 				var member2Arrears = response.memberArrears().stream()
 					.filter(a -> a.memberId().equals(member2Id))
 					.findFirst();
 				assertThat(member2Arrears).isPresent();
-				assertThat(member2Arrears.get().totalOutstanding()).isEqualTo(new BigDecimal("12720")); // 12000 + 600 + 120
+				// Outstanding = interest + penalties only (NOT principal)
+				assertThat(member2Arrears.get().totalOutstanding()).isEqualTo(new BigDecimal("720")); // 600 + 120
 
 				// Total should be sum of both members' arrears
-				BigDecimal expectedTotal = new BigDecimal("21200"); // 8480 + 12720
+				BigDecimal expectedTotal = new BigDecimal("1200"); // 480 + 720
 				assertThat(response.totalOutstandingAcrossGroup()).isEqualTo(expectedTotal);
 			})
 			.verifyComplete();

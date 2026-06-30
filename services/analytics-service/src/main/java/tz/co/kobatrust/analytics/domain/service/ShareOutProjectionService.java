@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -16,6 +17,10 @@ import java.util.stream.Collectors;
 public class ShareOutProjectionService {
 
 	public List<ShareOutProjection> computeProjections(UUID groupId, List<TransactionData> transactions, Money currentPoolBalance) {
+		Objects.requireNonNull(groupId, "groupId cannot be null");
+		Objects.requireNonNull(transactions, "transactions cannot be null");
+		Objects.requireNonNull(currentPoolBalance, "currentPoolBalance cannot be null");
+
 		Map<UUID, ProjectionBuilder> projectionMap = new HashMap<>();
 
 		for (TransactionData transaction : transactions) {

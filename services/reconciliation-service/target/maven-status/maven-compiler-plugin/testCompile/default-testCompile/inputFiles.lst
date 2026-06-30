@@ -1,0 +1,13 @@
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/api/controller/ReconciliationControllerTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/application/usecase/ApproveLoanDisbursementWithNegativePoolOverrideUseCaseTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/infrastructure/ApprovedOverrideRepositoryIntegrationTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/application/usecase/GetReconciliationStatusUseCaseTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/infrastructure/ReconciliationCycleRepositoryIntegrationTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/application/usecase/SyncExternalBalanceUseCaseTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/application/usecase/ResolveVarianceUseCaseTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/application/usecase/CheckNegativePoolAllowsUseCaseWithOverrideTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/domain/MoneyTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/domain/ReconciliationGuardrailServiceTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/application/usecase/CheckVarianceBlocksUseCaseTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/domain/ApprovedOverrideTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/domain/ReconciliationCycleTest.java

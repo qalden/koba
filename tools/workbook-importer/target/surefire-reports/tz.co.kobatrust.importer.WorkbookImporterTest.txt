@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: tz.co.kobatrust.importer.WorkbookImporterTest
--------------------------------------------------------------------------------
-Tests run: 2, Failures: 0, Errors: 0, Skipped: 2, Time elapsed: 0.015 s -- in tz.co.kobatrust.importer.WorkbookImporterTest

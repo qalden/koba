@@ -1,0 +1,12 @@
+tz/co/kobatrust/identity_group/domain/aggregate/GroupRoleTest.class
+tz/co/kobatrust/identity_group/application/AssignRoleUseCaseTest.class
+tz/co/kobatrust/identity_group/domain/value/EmailTest.class
+tz/co/kobatrust/identity_group/application/ListMembersInGroupUseCaseTest.class
+tz/co/kobatrust/identity_group/domain/aggregate/GroupTest.class
+tz/co/kobatrust/identity_group/application/GetMemberUseCaseTest.class
+tz/co/kobatrust/identity_group/application/CreateMemberUseCaseTest.class
+tz/co/kobatrust/identity_group/infrastructure/persistence/GroupRepositoryIntegrationTest.class
+tz/co/kobatrust/identity_group/application/CreateGroupUseCaseTest.class
+tz/co/kobatrust/identity_group/infrastructure/persistence/MemberRepositoryIntegrationTest.class
+tz/co/kobatrust/identity_group/domain/aggregate/MemberTest.class
+tz/co/kobatrust/identity_group/application/SuspendMemberUseCaseTest.class

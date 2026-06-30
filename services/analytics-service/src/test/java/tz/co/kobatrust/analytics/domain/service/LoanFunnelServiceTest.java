@@ -136,4 +136,9 @@ public class LoanFunnelServiceTest {
 		// approval rate = 2/3 = 0.6667
 		// disbursement rate = 2/2 = 1.0
 	}
+
+	@Test
+	public void computeFunnelThrowsNPEWhenLoansIsNull() {
+		assertThrows(NullPointerException.class, () -> service.computeFunnel(null));
+	}
 }

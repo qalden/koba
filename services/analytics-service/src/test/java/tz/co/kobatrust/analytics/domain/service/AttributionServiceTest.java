@@ -9,6 +9,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.UUID;
 
@@ -38,7 +40,8 @@ public class AttributionServiceTest {
 			)
 		);
 
-		AttributionStatement statement = service.computeAttribution(transactions);
+  Map<UUID, String> memberNames = new HashMap<>();
+		AttributionStatement statement = service.computeAttribution(transactions, memberNames);
 
 		assertEquals(1, statement.getMemberStats().size());
 		MemberStats stats = statement.getMemberStats().get(0);
@@ -72,7 +75,9 @@ public class AttributionServiceTest {
 			)
 		);
 
-		AttributionStatement statement = service.computeAttribution(transactions);
+
+  Map<UUID, String> memberNames = new HashMap<>();
+		AttributionStatement statement = service.computeAttribution(transactions, memberNames);
 
 		assertEquals(1, statement.getMemberStats().size());
 		MemberStats stats = statement.getMemberStats().get(0);
@@ -103,7 +108,9 @@ public class AttributionServiceTest {
 			)
 		);
 
-		AttributionStatement statement = service.computeAttribution(transactions);
+
+  Map<UUID, String> memberNames = new HashMap<>();
+		AttributionStatement statement = service.computeAttribution(transactions, memberNames);
 
 		assertEquals(2, statement.getMemberStats().size());
 		MemberStats member1Stats = statement.getMemberStats().stream()
@@ -125,8 +132,9 @@ public class AttributionServiceTest {
 	@Test
 	public void computeAttributionWithEmptyTransactionList() {
 		List<LedgerServicePort.TransactionData> transactions = Collections.emptyList();
+  Map<UUID, String> memberNames = new HashMap<>();
 
-		AttributionStatement statement = service.computeAttribution(transactions);
+		AttributionStatement statement = service.computeAttribution(transactions, memberNames);
 
 		assertEquals(0, statement.getMemberStats().size());
 	}
@@ -148,12 +156,32 @@ public class AttributionServiceTest {
 			)
 		);
 
-		AttributionStatement statement = service.computeAttribution(transactions);
+  Map<UUID, String> memberNames = new HashMap<>();
+		AttributionStatement statement = service.computeAttribution(transactions, memberNames);
 
 		assertEquals(1, statement.getMemberStats().size());
 		MemberStats stats = statement.getMemberStats().get(0);
 		assertEquals(BigDecimal.valueOf(5000), stats.getTotalContributions().getAmount());
 		assertEquals(BigDecimal.valueOf(10000), stats.getTotalLoansRequested().getAmount());
 		assertEquals(BigDecimal.valueOf(8000), stats.getTotalLoansDisbursed().getAmount());
+	}
+
+	@Test
+	public void computeAttributionThrowsNPEWhenTransactionsIsNull() {
+		assertThrows(NullPointerException.class, 
+			() -> service.computeAttribution(null, memberNames));
+	}
+
+	@Test
+	public void computeAttributionThrowsNPEWhenMemberNamesIsNull() {
+		UUID groupId = UUID.randomUUID();
+		UUID memberId = UUID.randomUUID();
+		List<LedgerServicePort.TransactionData> transactions = Arrays.asList(
+			new LedgerServicePort.TransactionData(
+				UUID.randomUUID(), memberId, groupId, "CONTRIBUTION", java.math.BigDecimal.valueOf(1000), java.time.LocalDate.now()
+			)
+		);
+		assertThrows(NullPointerException.class, 
+			() -> service.computeAttribution(transactions, null));
 	}
 }

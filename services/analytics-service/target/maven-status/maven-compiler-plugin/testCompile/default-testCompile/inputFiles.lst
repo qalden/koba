@@ -1,0 +1,15 @@
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/domain/ShareOutProjectionTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/domain/service/ArrearsServiceTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/domain/MemberStatsTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/domain/service/AttributionServiceTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/domain/AttributionStatementTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/domain/ArrearsTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/domain/LoanFunnelTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/application/usecase/GetAttributionUseCaseTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/domain/service/LoanFunnelServiceTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/application/usecase/GetShareOutProjectionUseCaseTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/domain/service/ReportExportServiceTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/application/usecase/GetLoanFunnelUseCaseTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/domain/MoneyTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/domain/service/ShareOutProjectionServiceTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/application/usecase/GetArrearsUseCaseTest.java

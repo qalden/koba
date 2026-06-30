@@ -125,4 +125,9 @@ public class ArrearsServiceTest {
 		// The first loan ended 70 days ago (today - minusDays(70)), so days overdue = 70
 		assertEquals(70, arrears.get(0).getMaxDaysOverdue());
 	}
+
+	@Test
+	public void computeArrearsForGroupThrowsNPEWhenLoansIsNull() {
+		assertThrows(NullPointerException.class, () -> service.computeArrearsForGroup(null));
+	}
 }

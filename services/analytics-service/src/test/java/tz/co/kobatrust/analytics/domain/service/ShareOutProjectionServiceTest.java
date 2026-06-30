@@ -157,4 +157,25 @@ public class ShareOutProjectionServiceTest {
 		assertNotNull(proj3);
 		assertEquals(0, BigDecimal.valueOf(3000).compareTo(proj3.getProjectedShareOutAmount().getAmount())); // 10000 * 0.3
 	}
+
+	@Test
+	public void computeProjectionsThrowsNPEWhenGroupIdIsNull() {
+		java.util.List<LedgerServicePort.TransactionData> transactions = java.util.Collections.emptyList();
+		Money balance = Money.of(java.math.BigDecimal.ZERO);
+		assertThrows(NullPointerException.class, () -> service.computeProjections(null, transactions, balance));
+	}
+
+	@Test
+	public void computeProjectionsThrowsNPEWhenTransactionsIsNull() {
+		java.util.UUID groupId = java.util.UUID.randomUUID();
+		Money balance = Money.of(java.math.BigDecimal.ZERO);
+		assertThrows(NullPointerException.class, () -> service.computeProjections(groupId, null, balance));
+	}
+
+	@Test
+	public void computeProjectionsThrowsNPEWhenCurrentPoolBalanceIsNull() {
+		java.util.UUID groupId = java.util.UUID.randomUUID();
+		java.util.List<LedgerServicePort.TransactionData> transactions = java.util.Collections.emptyList();
+		assertThrows(NullPointerException.class, () -> service.computeProjections(groupId, transactions, null));
+	}
 }

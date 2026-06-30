@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: ledger-service
+  profiles:
+    active: dev
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/kobatrust
+    username: kobatrust
+    password: dev_password_123
+  flyway:
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+server:
+  port: 8082
+  servlet:
+    context-path: /api
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    root: INFO
+    tz.co.kobatrust: DEBUG

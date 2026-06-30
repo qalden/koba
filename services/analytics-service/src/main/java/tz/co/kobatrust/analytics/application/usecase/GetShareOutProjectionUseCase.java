@@ -7,6 +7,7 @@ import tz.co.kobatrust.analytics.api.dto.response.ShareOutProjectionResponse;
 import tz.co.kobatrust.analytics.application.port.IdentityServicePort;
 import tz.co.kobatrust.analytics.application.port.LedgerServicePort;
 import tz.co.kobatrust.analytics.domain.service.ShareOutProjectionService;
+import tz.co.kobatrust.analytics.domain.value.Money;
 
 import java.math.BigDecimal;
 import java.util.Map;
@@ -41,7 +42,11 @@ public class GetShareOutProjectionUseCase {
 				Map<UUID, IdentityServicePort.MemberData> memberMap = tuple.getT2();
 
 				// Compute projections with all group transactions
-				var allProjections = shareOutProjectionService.computeProjections(currentBalance, allTransactions);
+				var allProjections = shareOutProjectionService.computeProjections(
+					request.groupId(),
+					allTransactions,
+					Money.of(currentBalance)
+				);
 
 				// Filter to requested member if specified
 				if (request.memberId() != null) {
