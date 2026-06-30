@@ -30,25 +30,28 @@ public class GetShareOutProjectionUseCase {
 	}
 
 	public Mono<ShareOutProjectionResponse> execute(GetShareOutProjectionRequest request) {
-		Mono<java.util.List<LedgerServicePort.TransactionData>> transactionsStream;
-		if (request.memberId() != null) {
-			transactionsStream = ledgerServicePort.findTransactionsByMemberId(request.groupId(), request.memberId()).collectList();
-		} else {
-			transactionsStream = ledgerServicePort.findTransactionsByGroupId(request.groupId()).collectList();
-		}
-
+		// Always compute projections with full group data for correct math, then filter output if needed
 		return ledgerServicePort.getGroupBalance(request.groupId())
-			.zipWith(transactionsStream)
+			.zipWith(ledgerServicePort.findTransactionsByGroupId(request.groupId()).collectList())
 			.zipWith(identityServicePort.getMembersByGroupId(request.groupId())
 				.collectMap(IdentityServicePort.MemberData::id))
 			.map(tuple -> {
 				BigDecimal currentBalance = tuple.getT1().getT1();
-				var transactions = tuple.getT1().getT2();
+				var allTransactions = tuple.getT1().getT2();
 				Map<UUID, IdentityServicePort.MemberData> memberMap = tuple.getT2();
 
-				var projections = shareOutProjectionService.computeProjections(currentBalance, transactions);
+				// Compute projections with all group transactions
+				var allProjections = shareOutProjectionService.computeProjections(currentBalance, allTransactions);
 
-				var projectionData = projections.stream()
+				// Filter to requested member if specified
+				if (request.memberId() != null) {
+					final UUID mid = request.memberId();
+					allProjections = allProjections.stream()
+						.filter(p -> p.getMemberId().equals(mid))
+						.toList();
+				}
+
+				var projectionData = allProjections.stream()
 					.map(p -> {
 						String memberName = memberMap.containsKey(p.getMemberId())
 							? memberMap.get(p.getMemberId()).name()

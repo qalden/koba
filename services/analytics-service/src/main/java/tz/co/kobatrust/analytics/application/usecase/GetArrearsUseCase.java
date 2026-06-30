@@ -32,7 +32,10 @@ public class GetArrearsUseCase {
 	public Mono<ArrearsResponse> execute(GetArrearsRequest request) {
 		Mono<java.util.List<LoanServicePort.LoanData>> loansStream;
 		if (request.memberId() != null) {
-			loansStream = loanServicePort.findLoansByBorrowerId(request.memberId()).collectList();
+			// Member-scoped query: must post-filter by groupId since port has no group-scoped method
+			loansStream = loanServicePort.findLoansByBorrowerId(request.memberId())
+				.filter(l -> request.groupId().equals(l.groupId()))
+				.collectList();
 		} else {
 			loansStream = loanServicePort.findLoansByGroupId(request.groupId()).collectList();
 		}
