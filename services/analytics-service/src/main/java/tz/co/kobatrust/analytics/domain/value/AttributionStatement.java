@@ -1,6 +1,5 @@
 package tz.co.kobatrust.analytics.domain.value;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -8,7 +7,7 @@ public final class AttributionStatement {
     private final List<MemberStats> memberStats;
 
     private AttributionStatement(List<MemberStats> memberStats) {
-        this.memberStats = Collections.unmodifiableList(
+        this.memberStats = List.copyOf(
             Objects.requireNonNull(memberStats, "Member stats cannot be null")
         );
     }

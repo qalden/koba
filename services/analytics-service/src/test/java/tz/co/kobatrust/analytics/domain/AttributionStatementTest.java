@@ -6,6 +6,7 @@ import tz.co.kobatrust.analytics.domain.value.MemberStats;
 import tz.co.kobatrust.analytics.domain.value.Money;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.UUID;
 
@@ -58,5 +59,26 @@ public class AttributionStatementTest {
 
         AttributionStatement statement = AttributionStatement.of(Arrays.asList(stats1, stats2));
         assertEquals(Money.of(BigDecimal.valueOf(18000)), statement.getTotalContributions());
+    }
+
+    @Test
+    public void attributionStatementIsDefensiveCopy() {
+        UUID memberId = UUID.randomUUID();
+        java.util.List<MemberStats> mutableList = new ArrayList<>();
+        mutableList.add(MemberStats.of(
+            memberId, "Alice",
+            Money.of(BigDecimal.valueOf(10000)),
+            Money.zero(),
+            Money.zero(),
+            Money.zero(),
+            Money.zero(),
+            Money.zero()
+        ));
+
+        AttributionStatement statement = AttributionStatement.of(mutableList);
+        mutableList.clear(); // mutate the original list
+
+        // statement should still have 1 member because it made a defensive copy
+        assertEquals(1, statement.getMemberStats().size());
     }
 }

@@ -33,10 +33,12 @@ public class MoneyTest {
     }
 
     @Test
-    public void moneySubtractionNegativeThrowsException() {
+    public void moneySubtractionCanProduceNegativeResult() {
         Money m1 = Money.of(BigDecimal.valueOf(100));
         Money m2 = Money.of(BigDecimal.valueOf(500));
-        assertThrows(IllegalArgumentException.class, () -> m1.subtract(m2));
+        Money result = m1.subtract(m2);
+        assertTrue(result.isNegative());
+        assertEquals(BigDecimal.valueOf(-400), result.getAmount());
     }
 
     @Test
@@ -54,8 +56,10 @@ public class MoneyTest {
     }
 
     @Test
-    public void moneyNegativeThrowsException() {
-        assertThrows(IllegalArgumentException.class, () -> Money.of(BigDecimal.valueOf(-100)));
+    public void moneyCanBeNegative() {
+        Money negative = Money.of(BigDecimal.valueOf(-100));
+        assertTrue(negative.isNegative());
+        assertFalse(negative.isPositive());
     }
 
     @Test
@@ -63,5 +67,12 @@ public class MoneyTest {
         Money m1 = Money.of(BigDecimal.valueOf(1000));
         Money m2 = Money.of(BigDecimal.valueOf(1000));
         assertEquals(m1, m2);
+    }
+
+    @Test
+    public void moneyEqualityIgnoresScale() {
+        Money m1 = Money.of(BigDecimal.valueOf(1000)).divide(BigDecimal.valueOf(2)); // 500.00
+        Money m2 = Money.of(BigDecimal.valueOf(500)); // 500
+        assertEquals(m1, m2); // must be equal despite different scales
     }
 }

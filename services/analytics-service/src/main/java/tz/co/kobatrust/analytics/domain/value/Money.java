@@ -11,9 +11,6 @@ public final class Money {
         if (amount == null || currency == null) {
             throw new IllegalArgumentException("Amount and currency cannot be null");
         }
-        if (amount.signum() < 0) {
-            throw new IllegalArgumentException("Money amount cannot be negative");
-        }
         this.amount = amount;
         this.currency = currency;
     }
@@ -49,11 +46,7 @@ public final class Money {
         if (!this.currency.equals(other.currency)) {
             throw new IllegalArgumentException("Cannot subtract different currencies");
         }
-        BigDecimal result = this.amount.subtract(other.amount);
-        if (result.signum() < 0) {
-            throw new IllegalArgumentException("Result cannot be negative");
-        }
-        return new Money(result, this.currency);
+        return new Money(this.amount.subtract(other.amount), this.currency);
     }
 
     public Money multiply(BigDecimal multiplier) {
@@ -75,17 +68,21 @@ public final class Money {
         return amount.signum() > 0;
     }
 
+    public boolean isNegative() {
+        return amount.signum() < 0;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Money money = (Money) o;
-        return Objects.equals(amount, money.amount) && Objects.equals(currency, money.currency);
+        return amount.compareTo(money.amount) == 0 && Objects.equals(currency, money.currency);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(amount, currency);
+        return Objects.hash(amount.stripTrailingZeros(), currency);
     }
 
     @Override
