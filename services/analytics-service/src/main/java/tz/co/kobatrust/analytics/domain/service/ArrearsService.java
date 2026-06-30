@@ -27,8 +27,7 @@ public class ArrearsService {
 				List<LoanData> memberLoans = entry.getValue();
 
 				BigDecimal totalOutstanding = memberLoans.stream()
-					.map(loan -> loan.principal()
-						.add(loan.totalInterestDue())
+					.map(loan -> loan.totalInterestDue()
 						.add(loan.totalPenaltiesDue()))
 					.reduce(BigDecimal.ZERO, BigDecimal::add);
 

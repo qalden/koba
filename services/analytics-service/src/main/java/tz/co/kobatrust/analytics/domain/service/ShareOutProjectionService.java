@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 @Service
 public class ShareOutProjectionService {
 
-	public List<ShareOutProjection> computeProjections(BigDecimal currentPoolBalance, List<TransactionData> transactions) {
+	public List<ShareOutProjection> computeProjections(UUID groupId, List<TransactionData> transactions, Money currentPoolBalance) {
 		Map<UUID, ProjectionBuilder> projectionMap = new HashMap<>();
 
 		for (TransactionData transaction : transactions) {
@@ -37,7 +37,7 @@ public class ShareOutProjectionService {
 
 		return projectionMap.values()
 			.stream()
-			.map(builder -> builder.build(currentPoolBalance, totalGroupContributions))
+			.map(builder -> builder.build(currentPoolBalance.getAmount(), totalGroupContributions))
 			.collect(Collectors.toList());
 	}
 
