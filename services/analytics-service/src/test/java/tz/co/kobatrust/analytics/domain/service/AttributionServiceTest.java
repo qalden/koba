@@ -168,7 +168,8 @@ public class AttributionServiceTest {
 
 	@Test
 	public void computeAttributionThrowsNPEWhenTransactionsIsNull() {
-		assertThrows(NullPointerException.class, 
+		Map<UUID, String> memberNames = new HashMap<>();
+		assertThrows(NullPointerException.class,
 			() -> service.computeAttribution(null, memberNames));
 	}
 

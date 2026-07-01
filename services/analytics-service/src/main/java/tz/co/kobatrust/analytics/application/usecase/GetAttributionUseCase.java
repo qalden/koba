@@ -43,26 +43,29 @@ public class GetAttributionUseCase {
 				var transactions = tuple.getT1();
 				Map<UUID, IdentityServicePort.MemberData> memberMap = tuple.getT2();
 
-				var attribution = attributionService.computeAttribution(transactions);
+				// Build memberNames map for passing to domain service (complete value objects)
+				Map<UUID, String> memberNames = memberMap.entrySet()
+					.stream()
+					.collect(java.util.stream.Collectors.toMap(
+						Map.Entry::getKey,
+						entry -> entry.getValue().name()
+					));
+
+				var attribution = attributionService.computeAttribution(transactions, memberNames);
 
 				var memberData = attribution.getMemberStats()
 					.stream()
-					.map(stats -> {
-						String memberName = memberMap.containsKey(stats.getMemberId())
-							? memberMap.get(stats.getMemberId()).name()
-							: "Unknown";
-						return new AttributionResponse.MemberAttributionData(
-							stats.getMemberId(),
-							memberName,
-							stats.getTotalContributions().getAmount(),
-							stats.getTotalInterestEarned().getAmount(),
-							stats.getTotalLoansRequested().getAmount(),
-							stats.getTotalLoansDisbursed().getAmount(),
-							stats.getTotalRepaid().getAmount(),
-							stats.getTotalPenalties().getAmount(),
-							stats.getNetPosition().getAmount()
-						);
-					})
+					.map(stats -> new AttributionResponse.MemberAttributionData(
+						stats.getMemberId(),
+						stats.getMemberName(),
+						stats.getTotalContributions().getAmount(),
+						stats.getTotalInterestEarned().getAmount(),
+						stats.getTotalLoansRequested().getAmount(),
+						stats.getTotalLoansDisbursed().getAmount(),
+						stats.getTotalRepaid().getAmount(),
+						stats.getTotalPenalties().getAmount(),
+						stats.getNetPosition().getAmount()
+					))
 					.toList();
 
 				return new AttributionResponse(memberData);

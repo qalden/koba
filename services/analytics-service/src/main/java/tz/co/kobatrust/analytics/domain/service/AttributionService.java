@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 @Service
 public class AttributionService {
 
-	public AttributionStatement computeAttribution(List<TransactionData> transactions) {
+	public AttributionStatement computeAttribution(List<TransactionData> transactions, Map<UUID, String> memberNames) {
 		Map<UUID, MemberStatsBuilder> statsMap = new HashMap<>();
 
 		for (TransactionData transaction : transactions) {
@@ -45,7 +45,7 @@ public class AttributionService {
 
 		List<MemberStats> memberStats = statsMap.values()
 			.stream()
-			.map(MemberStatsBuilder::build)
+			.map(builder -> builder.build(memberNames))
 			.collect(Collectors.toList());
 
 		return AttributionStatement.of(memberStats);
@@ -88,10 +88,11 @@ public class AttributionService {
 			this.totalPenalties = this.totalPenalties.add(amount);
 		}
 
-		MemberStats build() {
+		MemberStats build(Map<UUID, String> memberNames) {
+			String memberName = memberNames.getOrDefault(memberId, "");
 			return MemberStats.of(
 				memberId,
-				"", // name will be populated from identity service
+				memberName,
 				Money.of(totalContributions),
 				Money.of(totalInterestEarned),
 				Money.of(totalLoansRequested),
