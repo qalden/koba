@@ -1,12 +1,14 @@
 spring:
+  config:
+    import: optional:configserver:http://localhost:8888/
   application:
     name: analytics-service-test
   webflux:
     base-path: /api
   r2dbc:
-    url: r2dbc:postgresql://localhost:5432/analytics_test_db
-    username: test
-    password: test
+    url: r2dbc:h2:mem:test;MODE=PostgreSQL;TRACE_LEVEL_SYSTEM_OUT=0
+    username: sa
+    password:
     pool:
       max-create-connection-time: PT2S
       max-acquire-time: PT5S
@@ -14,6 +16,9 @@ spring:
       max-life-time: PT1H
       max-size: 5
       initial-size: 1
+  h2:
+    console:
+      enabled: false
 
 server:
   port: 8085

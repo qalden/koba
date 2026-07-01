@@ -249,26 +249,32 @@ components:
           type: integer
           format: int32
           description: Total number of loans requested
+          example: 15
         approvedCount:
           type: integer
           format: int32
           description: Total number of loans approved
+          example: 12
         disbursedCount:
           type: integer
           format: int32
           description: Total number of loans disbursed
+          example: 10
         approvalRate:
           type: number
           format: decimal
           description: Approval rate as decimal (0-1)
+          example: 0.8000
         disbursementRate:
           type: number
           format: decimal
           description: Disbursement rate as decimal (0-1)
+          example: 0.6667
         asOf:
           type: string
           format: date-time
           description: Timestamp when metrics were calculated
+          example: "2026-07-01T10:30:00Z"
       required:
         - requestedCount
         - approvedCount
@@ -285,21 +291,26 @@ components:
           type: string
           format: uuid
           description: Unique member identifier
+          example: "550e8400-e29b-41d4-a716-446655440000"
         memberName:
           type: string
           description: Member name
+          example: "John Doe"
         totalOutstanding:
           type: number
           format: decimal
           description: Total outstanding amount in TZS
+          example: 150000.00
         arrearsCount:
           type: integer
           format: int32
           description: Number of overdue loans for this member
+          example: 2
         maxDaysOverdue:
           type: integer
           format: int32
           description: Maximum days overdue for any loan
+          example: 45
       required:
         - memberId
         - memberName
@@ -316,10 +327,22 @@ components:
           description: List of members with arrears
           items:
             $ref: '#/components/schemas/MemberArrearsData'
+          example:
+            - memberId: "550e8400-e29b-41d4-a716-446655440000"
+              memberName: "John Doe"
+              totalOutstanding: 150000.00
+              arrearsCount: 2
+              maxDaysOverdue: 45
+            - memberId: "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+              memberName: "Jane Smith"
+              totalOutstanding: 250000.00
+              arrearsCount: 1
+              maxDaysOverdue: 30
         totalOutstandingAcrossGroup:
           type: number
           format: decimal
           description: Total outstanding amount across entire group in TZS
+          example: 400000.00
       required:
         - memberArrears
         - totalOutstandingAcrossGroup
@@ -332,37 +355,46 @@ components:
           type: string
           format: uuid
           description: Unique member identifier
+          example: "550e8400-e29b-41d4-a716-446655440000"
         memberName:
           type: string
           description: Member name
+          example: "Alice Smith"
         totalContributions:
           type: number
           format: decimal
           description: Total contributions in TZS
+          example: 500000.00
         totalInterestEarned:
           type: number
           format: decimal
           description: Total interest earned in TZS
+          example: 50000.00
         totalLoansRequested:
           type: number
           format: decimal
           description: Total loans requested in TZS
+          example: 1000000.00
         totalLoansDisbursed:
           type: number
           format: decimal
           description: Total loans disbursed in TZS
+          example: 950000.00
         totalRepaid:
           type: number
           format: decimal
           description: Total repaid in TZS
+          example: 200000.00
         totalPenalties:
           type: number
           format: decimal
           description: Total penalties assessed in TZS
+          example: 0.00
         netPosition:
           type: number
           format: decimal
           description: Net position (contributions + interest - penalties) in TZS
+          example: 350000.00
       required:
         - memberId
         - memberName
@@ -383,6 +415,25 @@ components:
           description: List of member attribution data
           items:
             $ref: '#/components/schemas/MemberAttributionData'
+          example:
+            - memberId: "550e8400-e29b-41d4-a716-446655440000"
+              memberName: "Alice Smith"
+              totalContributions: 500000.00
+              totalInterestEarned: 50000.00
+              totalLoansRequested: 1000000.00
+              totalLoansDisbursed: 950000.00
+              totalRepaid: 200000.00
+              totalPenalties: 0.00
+              netPosition: 350000.00
+            - memberId: "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+              memberName: "Bob Johnson"
+              totalContributions: 600000.00
+              totalInterestEarned: 60000.00
+              totalLoansRequested: 800000.00
+              totalLoansDisbursed: 750000.00
+              totalRepaid: 150000.00
+              totalPenalties: 5000.00
+              netPosition: 460000.00
       required:
         - memberAttribution
 
@@ -394,17 +445,21 @@ components:
           type: string
           format: uuid
           description: Unique member identifier
+          example: "550e8400-e29b-41d4-a716-446655440000"
         memberName:
           type: string
           description: Member name
+          example: "Bob Johnson"
         expectedFutureContributions:
           type: number
           format: decimal
           description: Total contributions accumulated by member in TZS
+          example: 500000.00
         projectedShareOutAmount:
           type: number
           format: decimal
           description: Projected share of pool balance in TZS
+          example: 500000.00
       required:
         - memberId
         - memberName
@@ -419,11 +474,29 @@ components:
           type: number
           format: decimal
           description: Current pool balance in TZS
+          example: 2000000.00
         projections:
           type: array
           description: List of member projections
           items:
             $ref: '#/components/schemas/ProjectedShareOutData'
+          example:
+            - memberId: "550e8400-e29b-41d4-a716-446655440000"
+              memberName: "Alice Smith"
+              expectedFutureContributions: 500000.00
+              projectedShareOutAmount: 500000.00
+            - memberId: "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+              memberName: "Bob Johnson"
+              expectedFutureContributions: 600000.00
+              projectedShareOutAmount: 600000.00
+            - memberId: "7ce8c911-8ead-12d2-91b5-11d15fe541d9"
+              memberName: "Charlie Brown"
+              expectedFutureContributions: 400000.00
+              projectedShareOutAmount: 400000.00
+            - memberId: "8df9d922-9fbe-13d3-a2c6-22e26gf642e0"
+              memberName: "Diana Prince"
+              expectedFutureContributions: 500000.00
+              projectedShareOutAmount: 500000.00
       required:
         - currentPoolBalance
         - projections
@@ -436,6 +509,7 @@ components:
           type: string
           format: uuid
           description: Unique group identifier
+          example: "550e8400-e29b-41d4-a716-446655440000"
         reportType:
           type: string
           enum:
@@ -444,12 +518,14 @@ components:
             - ATTRIBUTION
             - SHAREOUT
           description: Type of report to export
+          example: "FUNNEL"
         format:
           type: string
           enum:
             - CSV
             - PDF
           description: Export format (CSV or PDF)
+          example: "CSV"
       required:
         - groupId
         - reportType
@@ -463,19 +539,24 @@ components:
           type: string
           format: date-time
           description: Error timestamp
+          example: "2026-07-01T10:30:00Z"
         status:
           type: integer
           format: int32
           description: HTTP status code
+          example: 404
         error:
           type: string
           description: Error type
+          example: "Not Found"
         message:
           type: string
           description: Error message
+          example: "Group not found"
         path:
           type: string
           description: Request path
+          example: "/api/analytics/groups/550e8400-e29b-41d4-a716-446655440000/funnel"
       required:
         - timestamp
         - status
