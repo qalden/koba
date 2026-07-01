@@ -1,70 +1,117 @@
 package tz.co.kobatrust.analytics.domain.service;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tz.co.kobatrust.analytics.api.dto.response.LoanFunnelResponse;
+import tz.co.kobatrust.analytics.api.dto.response.ArrearsResponse;
+import tz.co.kobatrust.analytics.api.dto.response.AttributionResponse;
+import tz.co.kobatrust.analytics.api.dto.response.ShareOutProjectionResponse;
+import tz.co.kobatrust.analytics.infrastructure.persistence.CSVExporter;
 
-import java.util.UUID;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ReportExportServiceTest {
 
-	private final ReportExportService service = new ReportExportService();
+	private ReportExportService service;
+	private CSVExporter csvExporter;
 
-	@Test
-	public void exportReportReturnsEmptyByteArray() {
-		UUID groupId = UUID.randomUUID();
-		String reportType = "FUNNEL";
-		String format = "CSV";
-
-		byte[] result = service.exportReport(groupId, reportType, format);
-
-		assertNotNull(result);
-		assertEquals(0, result.length);
+	@BeforeEach
+	void setUp() {
+		csvExporter = new CSVExporter();
+		service = new ReportExportService(csvExporter);
 	}
 
 	@Test
-	public void exportReportAcceptsAllReportTypes() {
-		UUID groupId = UUID.randomUUID();
-		String[] reportTypes = {"FUNNEL", "ARREARS", "ATTRIBUTION", "SHAREOUT"};
+	public void exportLoanFunnelWithCsvFormat() {
+		LoanFunnelResponse response = new LoanFunnelResponse(100, 80, 60,
+			BigDecimal.valueOf(0.8), BigDecimal.valueOf(0.75), LocalDateTime.now());
 
-		for (String reportType : reportTypes) {
-			byte[] result = service.exportReport(groupId, reportType, "CSV");
-			assertNotNull(result);
-			assertEquals(0, result.length);
-		}
+		byte[] result = service.exportLoanFunnel(response, "CSV");
+
+		assertNotNull(result);
+		assertTrue(result.length > 0, "CSV export should produce non-empty bytes");
+		String csv = new String(result);
+		assertTrue(csv.contains("Requested Count"), "CSV should contain 'Requested Count'");
+		assertTrue(csv.contains("100"), "CSV should contain requested count value");
+	}
+
+	@Test
+	public void exportLoanFunnelWithPdfFormatReturnsCsv() {
+		LoanFunnelResponse response = new LoanFunnelResponse(100, 80, 60,
+			BigDecimal.valueOf(0.8), BigDecimal.valueOf(0.75), LocalDateTime.now());
+
+		byte[] result = service.exportLoanFunnel(response, "PDF");
+
+		assertNotNull(result);
+		assertTrue(result.length > 0, "PDF export (currently CSV) should produce non-empty bytes");
+	}
+
+	@Test
+	public void exportLoanFunnelWithInvalidFormatThrows() {
+		LoanFunnelResponse response = new LoanFunnelResponse(100, 80, 60,
+			BigDecimal.valueOf(0.8), BigDecimal.valueOf(0.75), LocalDateTime.now());
+
+		assertThrows(IllegalArgumentException.class, () ->
+			service.exportLoanFunnel(response, "INVALID")
+		);
+	}
+
+	@Test
+	public void exportArrearsWithCsvFormat() {
+		ArrearsResponse response = new ArrearsResponse(
+			List.of(),
+			BigDecimal.ZERO
+		);
+
+		byte[] result = service.exportArrears(response, "CSV");
+
+		assertNotNull(result);
+		assertTrue(result.length > 0);
+		String csv = new String(result);
+		assertTrue(csv.contains("Member ID"), "CSV should contain header");
+	}
+
+	@Test
+	public void exportAttributionWithCsvFormat() {
+		AttributionResponse response = new AttributionResponse(List.of());
+
+		byte[] result = service.exportAttribution(response, "CSV");
+
+		assertNotNull(result);
+		assertTrue(result.length > 0);
+		String csv = new String(result);
+		assertTrue(csv.contains("Member ID"), "CSV should contain header");
+	}
+
+	@Test
+	public void exportShareOutWithCsvFormat() {
+		ShareOutProjectionResponse response = new ShareOutProjectionResponse(
+			BigDecimal.valueOf(10000),
+			List.of()
+		);
+
+		byte[] result = service.exportShareOut(response, "CSV");
+
+		assertNotNull(result);
+		assertTrue(result.length > 0);
+		String csv = new String(result);
+		assertTrue(csv.contains("Member ID"), "CSV should contain header");
 	}
 
 	@Test
 	public void exportReportAcceptsAllFormats() {
-		UUID groupId = UUID.randomUUID();
-		String[] formats = {"CSV", "PDF"};
+		String[] formats = {"CSV", "PDF", "csv", "pdf"};
+		LoanFunnelResponse response = new LoanFunnelResponse(10, 8, 6,
+			BigDecimal.valueOf(0.8), BigDecimal.valueOf(0.75), LocalDateTime.now());
 
 		for (String format : formats) {
-			byte[] result = service.exportReport(groupId, "FUNNEL", format);
+			byte[] result = service.exportLoanFunnel(response, format);
 			assertNotNull(result);
-			assertEquals(0, result.length);
+			assertTrue(result.length > 0);
 		}
-	}
-
-	@Test
-	public void exportReportWithValidGroupId() {
-		UUID validGroupId = UUID.randomUUID();
-
-		byte[] result = service.exportReport(validGroupId, "ATTRIBUTION", "PDF");
-
-		assertNotNull(result);
-		assertEquals(0, result.length);
-	}
-
-	@Test
-	public void exportReportIsPlaceholderForP3Phase() {
-		UUID groupId = UUID.randomUUID();
-
-		// P3-3 implements stub that returns empty byte array
-		// P3-5 will implement actual CSV/PDF export
-		byte[] result = service.exportReport(groupId, "FUNNEL", "CSV");
-
-		assertNotNull(result);
-		assertTrue(result.length == 0, "P3-3 placeholder should return empty byte array; P3-5 adds implementations");
 	}
 }

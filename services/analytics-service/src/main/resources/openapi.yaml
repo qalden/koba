@@ -1,0 +1,498 @@
+openapi: 3.0.1
+info:
+  title: KobaTrust Analytics Service
+  description: |
+    Loan funnel analytics, arrears tracking, member attribution, and share-out projections
+    for the KobaTrust group fund management platform.
+  version: 1.0.0
+  contact:
+    name: KobaTrust Development Team
+    url: https://kobatrust.example.com
+  license:
+    name: Proprietary
+    url: https://kobatrust.example.com/license
+
+servers:
+  - url: http://localhost:8085/api/analytics
+    description: Local development server
+  - url: http://analytics-service:8085/api/analytics
+    description: Docker Compose internal network
+  - url: https://api.example.com/analytics
+    description: Production server
+
+tags:
+  - name: Analytics
+    description: Core analytics endpoints for loan funnels, arrears, attribution, and projections
+  - name: Export
+    description: Report export endpoints (CSV and PDF formats)
+
+paths:
+  /groups/{groupId}/funnel:
+    get:
+      operationId: getLoanFunnel
+      tags:
+        - Analytics
+      summary: Get loan funnel metrics
+      description: |
+        Retrieve loan funnel analytics for a group showing counts and rates for
+        requested, approved, and disbursed loans.
+      parameters:
+        - name: groupId
+          in: path
+          description: Unique identifier of the group
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Funnel metrics retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanFunnelResponse'
+        '404':
+          description: Group not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /groups/{groupId}/arrears:
+    get:
+      operationId: getArrears
+      tags:
+        - Analytics
+      summary: Get arrears by member
+      description: |
+        Retrieve arrears (overdue loans) for all members or a specific member
+        in a group, including outstanding amounts and days overdue.
+      parameters:
+        - name: groupId
+          in: path
+          description: Unique identifier of the group
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: memberId
+          in: query
+          description: Optional filter to a specific member
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Arrears data retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArrearsResponse'
+        '404':
+          description: Group not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /groups/{groupId}/attribution:
+    get:
+      operationId: getAttribution
+      tags:
+        - Analytics
+      summary: Get member attribution statement
+      description: |
+        Retrieve full attribution statement showing per-member contributions,
+        loans, interest earned, repayments, penalties, and net positions.
+      parameters:
+        - name: groupId
+          in: path
+          description: Unique identifier of the group
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: memberId
+          in: query
+          description: Optional filter to a specific member
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Attribution statement retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributionResponse'
+        '404':
+          description: Group not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /groups/{groupId}/projection:
+    get:
+      operationId: getShareOutProjection
+      tags:
+        - Analytics
+      summary: Get share-out projections
+      description: |
+        Retrieve projected share-out amounts for each member based on
+        current pool balance and member contribution ratios.
+      parameters:
+        - name: groupId
+          in: path
+          description: Unique identifier of the group
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: memberId
+          in: query
+          description: Optional filter to a specific member
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Projections retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShareOutProjectionResponse'
+        '404':
+          description: Group not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /export:
+    post:
+      operationId: exportReport
+      tags:
+        - Export
+      summary: Export report to CSV or PDF
+      description: |
+        Export analytics reports in CSV or PDF format. Supports loan funnel,
+        arrears, attribution, and share-out projection reports.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExportReportRequest'
+      responses:
+        '200':
+          description: Report file generated successfully
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Invalid export request or unsupported format/report type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Group not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    LoanFunnelResponse:
+      type: object
+      description: Loan funnel metrics showing progression from request to disbursement
+      properties:
+        requestedCount:
+          type: integer
+          format: int32
+          description: Total number of loans requested
+        approvedCount:
+          type: integer
+          format: int32
+          description: Total number of loans approved
+        disbursedCount:
+          type: integer
+          format: int32
+          description: Total number of loans disbursed
+        approvalRate:
+          type: number
+          format: decimal
+          description: Approval rate as decimal (0-1)
+        disbursementRate:
+          type: number
+          format: decimal
+          description: Disbursement rate as decimal (0-1)
+        asOf:
+          type: string
+          format: date-time
+          description: Timestamp when metrics were calculated
+      required:
+        - requestedCount
+        - approvedCount
+        - disbursedCount
+        - approvalRate
+        - disbursementRate
+        - asOf
+
+    MemberArrearsData:
+      type: object
+      description: Arrears data for a single member
+      properties:
+        memberId:
+          type: string
+          format: uuid
+          description: Unique member identifier
+        memberName:
+          type: string
+          description: Member name
+        totalOutstanding:
+          type: number
+          format: decimal
+          description: Total outstanding amount in TZS
+        arrearsCount:
+          type: integer
+          format: int32
+          description: Number of overdue loans for this member
+        maxDaysOverdue:
+          type: integer
+          format: int32
+          description: Maximum days overdue for any loan
+      required:
+        - memberId
+        - memberName
+        - totalOutstanding
+        - arrearsCount
+        - maxDaysOverdue
+
+    ArrearsResponse:
+      type: object
+      description: Arrears data for all members in a group
+      properties:
+        memberArrears:
+          type: array
+          description: List of members with arrears
+          items:
+            $ref: '#/components/schemas/MemberArrearsData'
+        totalOutstandingAcrossGroup:
+          type: number
+          format: decimal
+          description: Total outstanding amount across entire group in TZS
+      required:
+        - memberArrears
+        - totalOutstandingAcrossGroup
+
+    MemberAttributionData:
+      type: object
+      description: Attribution data for a single member
+      properties:
+        memberId:
+          type: string
+          format: uuid
+          description: Unique member identifier
+        memberName:
+          type: string
+          description: Member name
+        totalContributions:
+          type: number
+          format: decimal
+          description: Total contributions in TZS
+        totalInterestEarned:
+          type: number
+          format: decimal
+          description: Total interest earned in TZS
+        totalLoansRequested:
+          type: number
+          format: decimal
+          description: Total loans requested in TZS
+        totalLoansDisbursed:
+          type: number
+          format: decimal
+          description: Total loans disbursed in TZS
+        totalRepaid:
+          type: number
+          format: decimal
+          description: Total repaid in TZS
+        totalPenalties:
+          type: number
+          format: decimal
+          description: Total penalties assessed in TZS
+        netPosition:
+          type: number
+          format: decimal
+          description: Net position (contributions + interest - penalties) in TZS
+      required:
+        - memberId
+        - memberName
+        - totalContributions
+        - totalInterestEarned
+        - totalLoansRequested
+        - totalLoansDisbursed
+        - totalRepaid
+        - totalPenalties
+        - netPosition
+
+    AttributionResponse:
+      type: object
+      description: Full attribution statement for all members in a group
+      properties:
+        memberAttribution:
+          type: array
+          description: List of member attribution data
+          items:
+            $ref: '#/components/schemas/MemberAttributionData'
+      required:
+        - memberAttribution
+
+    ProjectedShareOutData:
+      type: object
+      description: Projected share-out data for a single member
+      properties:
+        memberId:
+          type: string
+          format: uuid
+          description: Unique member identifier
+        memberName:
+          type: string
+          description: Member name
+        expectedFutureContributions:
+          type: number
+          format: decimal
+          description: Total contributions accumulated by member in TZS
+        projectedShareOutAmount:
+          type: number
+          format: decimal
+          description: Projected share of pool balance in TZS
+      required:
+        - memberId
+        - memberName
+        - expectedFutureContributions
+        - projectedShareOutAmount
+
+    ShareOutProjectionResponse:
+      type: object
+      description: Share-out projections for all members in a group
+      properties:
+        currentPoolBalance:
+          type: number
+          format: decimal
+          description: Current pool balance in TZS
+        projections:
+          type: array
+          description: List of member projections
+          items:
+            $ref: '#/components/schemas/ProjectedShareOutData'
+      required:
+        - currentPoolBalance
+        - projections
+
+    ExportReportRequest:
+      type: object
+      description: Request to export a report in CSV or PDF format
+      properties:
+        groupId:
+          type: string
+          format: uuid
+          description: Unique group identifier
+        reportType:
+          type: string
+          enum:
+            - FUNNEL
+            - ARREARS
+            - ATTRIBUTION
+            - SHAREOUT
+          description: Type of report to export
+        format:
+          type: string
+          enum:
+            - CSV
+            - PDF
+          description: Export format (CSV or PDF)
+      required:
+        - groupId
+        - reportType
+        - format
+
+    ErrorResponse:
+      type: object
+      description: Standard error response
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Error timestamp
+        status:
+          type: integer
+          format: int32
+          description: HTTP status code
+        error:
+          type: string
+          description: Error type
+        message:
+          type: string
+          description: Error message
+        path:
+          type: string
+          description: Request path
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      description: OAuth 2.0 Bearer token authentication via Keycloak
+      flows:
+        implicit:
+          authorizationUrl: http://keycloak:8080/realms/kobatrust/protocol/openid-connect/auth
+          scopes:
+            read: Read analytics data
+            write: Export reports
+
+security:
+  - oauth2:
+      - read
