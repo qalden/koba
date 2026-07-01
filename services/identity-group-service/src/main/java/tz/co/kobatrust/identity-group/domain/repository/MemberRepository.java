@@ -12,4 +12,14 @@ public interface MemberRepository {
     Mono<Member> findByEmail(Email email);
     Flux<Member> findByGroupId(UUID groupId);
     Flux<Member> findAll();
+
+    /**
+     * Adds a member to a group and publishes MemberAddedToGroup event.
+     */
+    Mono<Void> addToGroup(UUID groupId, Member member);
+
+    /**
+     * Removes a member from a group and publishes MemberRemovedFromGroup event.
+     */
+    Mono<Void> removeFromGroup(UUID groupId, UUID memberId);
 }

@@ -5,6 +5,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import tz.co.kobatrust.identity_group.domain.aggregate.Group;
 import tz.co.kobatrust.identity_group.domain.repository.GroupRepository;
+import tz.co.kobatrust.identity_group.domain.value.GroupRules;
 import tz.co.kobatrust.identity_group.infrastructure.messaging.EventPublisher;
 import java.util.UUID;
 
@@ -37,6 +38,16 @@ public class GroupRepositoryImpl implements GroupRepository {
     @Override
     public Flux<Group> findAll() {
         return r2dbcRepository.findAll().map(GroupEntity::toDomain);
+    }
+
+    @Override
+    public Mono<Void> updateRules(UUID groupId, GroupRules newRules) {
+        return findById(groupId)
+            .flatMap(group -> {
+                group.updateRules(newRules);
+                return save(group);
+            })
+            .onErrorResume(e -> Mono.error(new IllegalStateException("Failed to update group rules for " + groupId, e)));
     }
 
     private Mono<Void> publishDomainEvents(Group group) {

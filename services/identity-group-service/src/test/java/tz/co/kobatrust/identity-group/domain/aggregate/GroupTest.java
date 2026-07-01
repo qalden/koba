@@ -2,7 +2,10 @@ package tz.co.kobatrust.identity_group.domain.aggregate;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
+import tz.co.kobatrust.identity_group.domain.value.GroupRules;
+import tz.co.kobatrust.identity_group.domain.value.GroupStatus;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import static org.assertj.core.api.Assertions.*;
 
 @DisplayName("Group Aggregate Tests")
@@ -26,8 +29,55 @@ class GroupTest {
     }
 
     @Test
+    void testGroupComposesGroupRules() {
+        Group group = Group.create(GROUP_NAME, CONTRIBUTION_AMOUNT, INTEREST_RATE, PENALTY_PERCENT, CYCLE_DAYS, LOAN_LIMIT);
+        assertThat(group.getRules()).isNotNull();
+        assertThat(group.getRules().getContributionAmount()).isEqualTo(CONTRIBUTION_AMOUNT);
+        assertThat(group.getRules().getInterestRatePercent()).isEqualTo(INTEREST_RATE);
+        assertThat(group.getRules().getPenaltyPercentPerCycle()).isEqualTo(PENALTY_PERCENT);
+        assertThat(group.getRules().getCycleDays()).isEqualTo(CYCLE_DAYS);
+        assertThat(group.getRules().getLoanLimit()).isEqualTo(LOAN_LIMIT);
+    }
+
+    @Test
+    void testGroupHasMemberCountProperty() {
+        Group group = Group.create(GROUP_NAME, CONTRIBUTION_AMOUNT, INTEREST_RATE, PENALTY_PERCENT, CYCLE_DAYS, LOAN_LIMIT);
+        assertThat(group.getMemberCount()).isEqualTo(0);
+    }
+
+    @Test
+    void testGroupHasCreatedDateProperty() {
+        Group group = Group.create(GROUP_NAME, CONTRIBUTION_AMOUNT, INTEREST_RATE, PENALTY_PERCENT, CYCLE_DAYS, LOAN_LIMIT);
+        assertThat(group.getCreatedDate()).isNotNull();
+        assertThat(group.getCreatedDate()).isBeforeOrEqualTo(LocalDateTime.now());
+    }
+
+    @Test
+    void testGroupHasStatusProperty() {
+        Group group = Group.create(GROUP_NAME, CONTRIBUTION_AMOUNT, INTEREST_RATE, PENALTY_PERCENT, CYCLE_DAYS, LOAN_LIMIT);
+        assertThat(group.getStatus()).isEqualTo(GroupStatus.ACTIVE);
+    }
+
+    @Test
     void testEmitsGroupCreatedEvent() {
         Group group = Group.create(GROUP_NAME, CONTRIBUTION_AMOUNT, INTEREST_RATE, PENALTY_PERCENT, CYCLE_DAYS, LOAN_LIMIT);
+        assertThat(group.getDomainEvents()).hasSize(1);
+    }
+
+    @Test
+    void testUpdateRulesEmitsGroupRulesUpdatedEvent() {
+        Group group = Group.create(GROUP_NAME, CONTRIBUTION_AMOUNT, INTEREST_RATE, PENALTY_PERCENT, CYCLE_DAYS, LOAN_LIMIT);
+        group.clearDomainEvents();
+
+        GroupRules newRules = GroupRules.create(
+            BigDecimal.valueOf(150000.00),
+            BigDecimal.valueOf(5.5),
+            BigDecimal.valueOf(3.0),
+            30,
+            BigDecimal.valueOf(600000.00)
+        );
+        group.updateRules(newRules);
+
         assertThat(group.getDomainEvents()).hasSize(1);
     }
 
