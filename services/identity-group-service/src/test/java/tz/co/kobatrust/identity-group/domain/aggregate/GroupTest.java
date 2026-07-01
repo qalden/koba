@@ -79,6 +79,11 @@ class GroupTest {
         group.updateRules(newRules);
 
         assertThat(group.getDomainEvents()).hasSize(1);
+        assertThat(group.getRules()).isEqualTo(newRules);
+        assertThat(group.getContributionAmount()).isEqualTo(BigDecimal.valueOf(150000.00));
+        assertThat(group.getInterestRatePercent()).isEqualTo(BigDecimal.valueOf(5.5));
+        assertThat(group.getPenaltyPercentPerCycle()).isEqualTo(BigDecimal.valueOf(3.0));
+        assertThat(group.getLoanLimit()).isEqualTo(BigDecimal.valueOf(600000.00));
     }
 
     @Test

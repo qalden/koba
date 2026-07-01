@@ -15,8 +15,8 @@ import java.util.UUID;
 public class Group {
     private final UUID id;
     private final String name;
-    private final GroupRules rules;
-    private final int memberCount;
+    private GroupRules rules;
+    private int memberCount;
     private final LocalDateTime createdDate;
     private GroupStatus status;
     private List<DomainEvent> domainEvents;
@@ -70,7 +70,18 @@ public class Group {
         }
 
         GroupRules previousRules = this.rules;
+        this.rules = newRules;
         recordEvent(new GroupRulesUpdated(this.id, this.name, previousRules, newRules));
+    }
+
+    public void incrementMemberCount() {
+        this.memberCount++;
+    }
+
+    public void decrementMemberCount() {
+        if (this.memberCount > 0) {
+            this.memberCount--;
+        }
     }
 
     public UUID getId() { return id; }

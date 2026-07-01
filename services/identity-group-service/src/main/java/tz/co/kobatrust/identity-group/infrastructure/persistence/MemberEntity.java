@@ -7,7 +7,6 @@ import tz.co.kobatrust.identity_group.domain.aggregate.Member;
 import tz.co.kobatrust.identity_group.domain.value.Email;
 import tz.co.kobatrust.identity_group.domain.value.MemberStatus;
 import tz.co.kobatrust.identity_group.domain.value.Role;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,8 +25,6 @@ public class MemberEntity {
     @Column("created_at") private Instant createdAt;
     @Column("updated_at") private Instant updatedAt;
 
-    private static final ObjectMapper objectMapper = new ObjectMapper();
-
     public MemberEntity() {}
 
     public MemberEntity(UUID id, UUID groupId, String name, String email, String phone, String role, String metadata, String status, Instant createdAt, Instant updatedAt) {
@@ -35,13 +32,7 @@ public class MemberEntity {
         this.phone = phone; this.role = role; this.metadata = metadata; this.status = status; this.createdAt = createdAt; this.updatedAt = updatedAt;
     }
 
-    public static MemberEntity fromDomain(Member member) {
-        String metadataJson = null;
-        try {
-            metadataJson = objectMapper.writeValueAsString(member.getMetadata());
-        } catch (Exception e) {
-            metadataJson = "{}";
-        }
+    public static MemberEntity fromDomain(Member member, MetadataConverter metadataConverter) {
         return new MemberEntity(
             member.getId(),
             member.getGroupId(),
@@ -49,23 +40,14 @@ public class MemberEntity {
             member.getEmail().getValue(),
             member.getPhone(),
             member.getRole().getValue(),
-            metadataJson,
+            metadataConverter.toJson(member.getMetadata()),
             member.getStatus().getValue(),
             Instant.now(),
             Instant.now()
         );
     }
 
-    public Member toDomain() {
-        Map<String, Object> metadataMap = new HashMap<>();
-        try {
-            if (metadata != null && !metadata.isEmpty()) {
-                metadataMap = objectMapper.readValue(metadata, Map.class);
-            }
-        } catch (Exception e) {
-            metadataMap = new HashMap<>();
-        }
-
+    public Member toDomain(MetadataConverter metadataConverter) {
         return Member.reconstitute(
             id,
             groupId,
@@ -73,7 +55,7 @@ public class MemberEntity {
             Email.of(email),
             phone,
             Role.fromString(role != null ? role : "MEMBER"),
-            metadataMap,
+            metadataConverter.fromJson(metadata),
             MemberStatus.fromString(status)
         );
     }

@@ -37,6 +37,10 @@ public class GroupEntity {
     }
 
     public static GroupEntity fromDomain(Group group) {
+        Instant createdAt = group.getCreatedDate()
+            .atZone(ZoneId.systemDefault())
+            .toInstant();
+
         return new GroupEntity(
             group.getId(),
             group.getName(),
@@ -46,7 +50,7 @@ public class GroupEntity {
             group.getPenaltyPercentPerCycle(),
             group.getLoanLimit(),
             group.getMemberCount(),
-            Instant.now(),
+            createdAt,
             group.getStatus().getValue()
         );
     }

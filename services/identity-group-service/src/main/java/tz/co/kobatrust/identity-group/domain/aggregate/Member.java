@@ -2,6 +2,8 @@ package tz.co.kobatrust.identity_group.domain.aggregate;
 
 import tz.co.kobatrust.identity_group.domain.event.DomainEvent;
 import tz.co.kobatrust.identity_group.domain.event.MemberCreated;
+import tz.co.kobatrust.identity_group.domain.event.MemberAddedToGroup;
+import tz.co.kobatrust.identity_group.domain.event.MemberRemovedFromGroup;
 import tz.co.kobatrust.identity_group.domain.value.Email;
 import tz.co.kobatrust.identity_group.domain.value.MemberStatus;
 import tz.co.kobatrust.identity_group.domain.value.Role;
@@ -75,6 +77,14 @@ public class Member {
     public void activate() {
         if (status == MemberStatus.ACTIVE) throw new IllegalStateException("Member is already active");
         this.status = MemberStatus.ACTIVE;
+    }
+
+    public void recordAddedToGroup(UUID groupId) {
+        recordEvent(new MemberAddedToGroup(this.id, groupId, this.name, this.email.getValue()));
+    }
+
+    public void recordRemovedFromGroup(UUID groupId) {
+        recordEvent(new MemberRemovedFromGroup(this.id, groupId, this.name));
     }
 
     public UUID getId() { return id; }

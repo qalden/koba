@@ -16,4 +16,14 @@ public interface GroupRepository {
      * Updates group rules and publishes GroupRulesUpdated event.
      */
     Mono<Void> updateRules(UUID groupId, GroupRules newRules);
+
+    /**
+     * Increments the member count for a group.
+     */
+    Mono<Void> incrementMemberCount(UUID groupId);
+
+    /**
+     * Decrements the member count for a group.
+     */
+    Mono<Void> decrementMemberCount(UUID groupId);
 }

@@ -50,6 +50,18 @@ public class GroupRepositoryImpl implements GroupRepository {
             .onErrorResume(e -> Mono.error(new IllegalStateException("Failed to update group rules for " + groupId, e)));
     }
 
+    @Override
+    public Mono<Void> incrementMemberCount(UUID groupId) {
+        return r2dbcRepository.incrementMemberCount(groupId)
+            .onErrorResume(e -> Mono.error(new IllegalStateException("Failed to increment member count for " + groupId, e)));
+    }
+
+    @Override
+    public Mono<Void> decrementMemberCount(UUID groupId) {
+        return r2dbcRepository.decrementMemberCount(groupId)
+            .onErrorResume(e -> Mono.error(new IllegalStateException("Failed to decrement member count for " + groupId, e)));
+    }
+
     private Mono<Void> publishDomainEvents(Group group) {
         return Flux.fromIterable(group.getDomainEvents())
             .flatMap(eventPublisher::publish)
