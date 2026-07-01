@@ -19,6 +19,9 @@ import tz.co.kobatrust.identity_group.domain.aggregate.Member;
 import tz.co.kobatrust.identity_group.domain.repository.MemberRepository;
 import tz.co.kobatrust.identity_group.domain.value.Email;
 import tz.co.kobatrust.identity_group.domain.value.MemberStatus;
+import tz.co.kobatrust.identity_group.domain.value.Role;
+import java.util.HashMap;
+import java.util.Map;
 
 @ExtendWith(MockitoExtension.class)
 public class SuspendMemberUseCaseTest {
@@ -41,12 +44,15 @@ public class SuspendMemberUseCaseTest {
         UUID memberId = activeMember.getId();
 
         // Create the suspended version by reconstituting with SUSPENDED status
+        Map<String, Object> metadata = new HashMap<>();
         Member suspendedMember = Member.reconstitute(
             activeMember.getId(),
             groupId,
             "Bob Smith",
             Email.of("bob@example.com"),
             "+255555555555",
+            Role.MEMBER,
+            metadata,
             MemberStatus.SUSPENDED
         );
 
