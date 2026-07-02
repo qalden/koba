@@ -5,6 +5,7 @@ import reactor.core.publisher.Mono;
 import tz.co.kobatrust.ledger.api.dto.request.RecordRepaymentRequest;
 import tz.co.kobatrust.ledger.api.dto.response.TransactionResponse;
 import tz.co.kobatrust.ledger.domain.aggregate.Transaction;
+import tz.co.kobatrust.ledger.domain.exception.TransactionNotFoundException;
 import tz.co.kobatrust.ledger.domain.repository.TransactionRepository;
 import tz.co.kobatrust.ledger.domain.value.Money;
 import tz.co.kobatrust.ledger.domain.value.TransactionType;
