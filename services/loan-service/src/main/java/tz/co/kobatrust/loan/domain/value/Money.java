@@ -5,11 +5,21 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Objects;
 
+/**
+ * Value object representing money amount with currency.
+ */
 public final class Money implements Serializable {
 
+    /** Default currency. */
     private static final String DEFAULT_CURRENCY = "TZS";
+
+    /** Scale for money amounts. */
     private static final int SCALE = 2;
+
+    /** Amount. */
     private final BigDecimal amount;
+
+    /** Currency. */
     private final String currency;
 
     private Money(BigDecimal amount, String currency) {

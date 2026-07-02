@@ -16,17 +16,39 @@ import tz.co.kobatrust.loan.domain.value.LoanTerms;
 import tz.co.kobatrust.loan.domain.value.Money;
 import tz.co.kobatrust.loan.domain.value.PenaltyPolicy;
 
+/**
+ * Loan aggregate root entity.
+ */
 public class Loan {
 
+    /** Loan ID. */
     private final UUID id;
+
+    /** Borrower ID. */
     private final UUID borrowerId;
+
+    /** Group ID. */
     private final UUID groupId;
+
+    /** Loan terms. */
     private final LoanTerms terms;
+
+    /** Penalty policy. */
     private final PenaltyPolicy penaltyPolicy;
+
+    /** Total interest due. */
     private Money totalInterestDue;
+
+    /** Total penalties due. */
     private Money totalPenaltiesDue;
+
+    /** Total repaid. */
     private Money totalRepaid;
+
+    /** Loan status. */
     private LoanStatus status;
+
+    /** Domain events. */
     private final List<DomainEvent> domainEvents;
 
     private Loan(

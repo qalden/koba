@@ -33,21 +33,38 @@ import tz.co.kobatrust.loan.application.usecase.MarkOverdueUseCase;
 @RestController
 @RequestMapping("/api/loans")
 @Tag(name = "Loans", description = "Loan management endpoints")
-public class LoanController {
+public final class LoanController {
 
+    /** Use case for creating loans. */
     private final CreateLoanUseCase createLoanUseCase;
+
+    /** Use case for getting loans. */
     private final GetLoanUseCase getLoanUseCase;
+
+    /** Use case for listing loans. */
     private final ListLoansUseCase listLoansUseCase;
+
+    /** Use case for accruing interest. */
     private final AccrueInterestUseCase accrueInterestUseCase;
+
+    /** Use case for marking loans overdue. */
     private final MarkOverdueUseCase markOverdueUseCase;
 
+    /**
+     * Constructs a new LoanController with the required use cases.
+     *
+     * @param createLoanUseCase the create loan use case
+     * @param getLoanUseCase the get loan use case
+     * @param listLoansUseCase the list loans use case
+     * @param accrueInterestUseCase the accrue interest use case
+     * @param markOverdueUseCase the mark overdue use case
+     */
     public LoanController(
-        CreateLoanUseCase createLoanUseCase,
-        GetLoanUseCase getLoanUseCase,
-        ListLoansUseCase listLoansUseCase,
-        AccrueInterestUseCase accrueInterestUseCase,
-        MarkOverdueUseCase markOverdueUseCase
-    ) {
+            final CreateLoanUseCase createLoanUseCase,
+            final GetLoanUseCase getLoanUseCase,
+            final ListLoansUseCase listLoansUseCase,
+            final AccrueInterestUseCase accrueInterestUseCase,
+            final MarkOverdueUseCase markOverdueUseCase) {
         this.createLoanUseCase = createLoanUseCase;
         this.getLoanUseCase = getLoanUseCase;
         this.listLoansUseCase = listLoansUseCase;
@@ -55,35 +72,62 @@ public class LoanController {
         this.markOverdueUseCase = markOverdueUseCase;
     }
 
+    /**
+     * Creates a new loan in a group.
+     *
+     * @param request the create loan request
+     * @return a Mono with the created loan response
+     */
     @PostMapping
     @Operation(summary = "Create a new loan", description = "Create a new loan in a group")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "201", description = "Loan created successfully"),
         @ApiResponse(responseCode = "400", description = "Invalid request data")
     })
-    public Mono<ResponseEntity<LoanResponse>> createLoan(@RequestBody CreateLoanRequest request) {
+    public Mono<ResponseEntity<LoanResponse>> createLoan(
+            @RequestBody final CreateLoanRequest request) {
         return createLoanUseCase.execute(request)
             .map(response -> ResponseEntity.status(HttpStatus.CREATED).body(response));
     }
 
+    /**
+     * Retrieves a loan's details by ID.
+     *
+     * @param id the loan ID
+     * @return a Mono with the loan response
+     */
     @GetMapping("/{id}")
     @Operation(summary = "Get loan by ID", description = "Retrieve a loan's details by ID")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Loan found"),
         @ApiResponse(responseCode = "404", description = "Loan not found")
     })
-    public Mono<ResponseEntity<LoanResponse>> getLoan(@PathVariable UUID id) {
+    public Mono<ResponseEntity<LoanResponse>> getLoan(
+            @PathVariable final UUID id) {
         return getLoanUseCase.execute(new GetLoanRequest(id))
             .map(ResponseEntity::ok);
     }
 
+    /**
+     * Gets all loans for a group.
+     *
+     * @param groupId the group ID
+     * @return a Flux with the list of loan responses
+     */
     @GetMapping("/group/{groupId}")
     @Operation(summary = "List group loans", description = "Get all loans for a group")
     @ApiResponse(responseCode = "200", description = "Loans list retrieved")
-    public Flux<LoanResponse> listLoans(@PathVariable UUID groupId) {
+    public Flux<LoanResponse> listLoans(@PathVariable final UUID groupId) {
         return listLoansUseCase.execute(new ListLoansRequest(groupId));
     }
 
+    /**
+     * Adds accrued interest for a cycle.
+     *
+     * @param id the loan ID
+     * @param cycle the interest cycle
+     * @return a Mono with the updated loan response
+     */
     @PostMapping("/{id}/interest/accrue")
     @Operation(summary = "Accrue interest", description = "Add accrued interest for a cycle")
     @ApiResponses(value = {
@@ -91,23 +135,30 @@ public class LoanController {
         @ApiResponse(responseCode = "404", description = "Loan not found")
     })
     public Mono<ResponseEntity<LoanResponse>> accrueInterest(
-        @PathVariable UUID id,
-        @RequestParam int cycle
-    ) {
+            @PathVariable final UUID id,
+            @RequestParam final int cycle) {
         return accrueInterestUseCase.execute(new AccrueInterestRequest(id, cycle))
             .map(ResponseEntity::ok);
     }
 
+    /**
+     * Transitions a loan to overdue status and calculates penalties.
+     *
+     * @param id the loan ID
+     * @param asOf the date to mark as overdue
+     * @return a Mono with the updated loan response
+     */
     @PutMapping("/{id}/status/overdue")
-    @Operation(summary = "Mark loan as overdue", description = "Transition a loan to overdue status and calculate penalties")
+    @Operation(
+            summary = "Mark loan as overdue",
+            description = "Transition a loan to overdue status and calculate penalties")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Loan marked overdue successfully"),
         @ApiResponse(responseCode = "404", description = "Loan not found")
     })
     public Mono<ResponseEntity<LoanResponse>> markOverdue(
-        @PathVariable UUID id,
-        @RequestParam(required = false) LocalDate asOf
-    ) {
+            @PathVariable final UUID id,
+            @RequestParam(required = false) final LocalDate asOf) {
         LocalDate date = asOf != null ? asOf : LocalDate.now();
         return markOverdueUseCase.execute(new MarkOverdueRequest(id, date))
             .map(ResponseEntity::ok);

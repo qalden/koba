@@ -5,12 +5,24 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 
+/**
+ * Value object representing loan terms.
+ */
 public final class LoanTerms {
 
+    /** Principal amount. */
     private final Money principal;
+
+    /** Interest rate percent. */
     private final BigDecimal interestRatePercent;
+
+    /** Cycle days. */
     private final int cycleDays;
+
+    /** Disbursement date. */
     private final LocalDate disbursementDate;
+
+    /** End date. */
     private final LocalDate endDate;
 
     public LoanTerms(

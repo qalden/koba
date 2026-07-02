@@ -6,18 +6,31 @@ import reactor.core.publisher.Mono;
 import tz.co.kobatrust.loan.api.dto.request.MarkOverdueRequest;
 import tz.co.kobatrust.loan.api.dto.response.LoanResponse;
 import tz.co.kobatrust.loan.domain.aggregate.Loan;
+import tz.co.kobatrust.loan.domain.exception.LoanNotFoundException;
 import tz.co.kobatrust.loan.domain.repository.LoanRepository;
 
 @Component
-public class MarkOverdueUseCase {
+public final class MarkOverdueUseCase {
 
+    /** Repository for loan persistence. */
     private final LoanRepository loanRepository;
 
-    public MarkOverdueUseCase(LoanRepository loanRepository) {
+    /**
+     * Constructs a new MarkOverdueUseCase with the required repository.
+     *
+     * @param loanRepository the loan repository
+     */
+    public MarkOverdueUseCase(final LoanRepository loanRepository) {
         this.loanRepository = loanRepository;
     }
 
-    public Mono<LoanResponse> execute(MarkOverdueRequest request) {
+    /**
+     * Executes the mark overdue use case.
+     *
+     * @param request the mark overdue request
+     * @return a Mono with the updated loan response
+     */
+    public Mono<LoanResponse> execute(final MarkOverdueRequest request) {
         return loanRepository.findById(request.id())
             .flatMap(optLoan -> {
                 if (optLoan.isPresent()) {
@@ -39,7 +52,13 @@ public class MarkOverdueUseCase {
             .map(this::toResponse);
     }
 
-    private LoanResponse toResponse(Loan loan) {
+    /**
+     * Converts a Loan aggregate to a LoanResponse DTO.
+     *
+     * @param loan the loan aggregate
+     * @return the loan response
+     */
+    private LoanResponse toResponse(final Loan loan) {
         return new LoanResponse(
             loan.getId(),
             loan.getBorrowerId(),

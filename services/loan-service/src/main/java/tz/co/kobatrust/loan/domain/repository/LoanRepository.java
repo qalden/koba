@@ -7,14 +7,49 @@ import reactor.core.publisher.Mono;
 import tz.co.kobatrust.loan.domain.aggregate.Loan;
 import tz.co.kobatrust.loan.domain.value.LoanStatus;
 
+/**
+ * Repository interface for Loan aggregates.
+ */
 public interface LoanRepository {
+
+    /**
+     * Saves a loan.
+     *
+     * @param loan the loan to save
+     * @return a Mono that completes when the save is done
+     */
     Mono<Void> save(Loan loan);
 
+    /**
+     * Finds a loan by ID.
+     *
+     * @param id the loan ID
+     * @return a Mono with an optional Loan
+     */
     Mono<Optional<Loan>> findById(UUID id);
 
+    /**
+     * Finds loans by borrower ID.
+     *
+     * @param borrowerId the borrower ID
+     * @return a Flux of loans
+     */
     Flux<Loan> findByBorrowerId(UUID borrowerId);
 
+    /**
+     * Finds loans by group ID.
+     *
+     * @param groupId the group ID
+     * @return a Flux of loans
+     */
     Flux<Loan> findByGroupId(UUID groupId);
 
+    /**
+     * Finds loans by status.
+     *
+     * @param status the loan status
+     * @return a Flux of loans
+     */
     Flux<Loan> findByStatus(LoanStatus status);
 }
+

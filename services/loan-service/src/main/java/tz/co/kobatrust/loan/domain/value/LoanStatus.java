@@ -1,6 +1,11 @@
 package tz.co.kobatrust.loan.domain.value;
 
+/**
+ * Enumeration of loan statuses.
+ */
 public enum LoanStatus {
+
+    /** Loan is active. */
     ACTIVE("active"),
     OVERDUE("overdue"),
     SETTLED("settled");

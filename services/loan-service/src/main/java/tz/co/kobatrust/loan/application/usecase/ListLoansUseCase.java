@@ -9,20 +9,38 @@ import tz.co.kobatrust.loan.domain.aggregate.Loan;
 import tz.co.kobatrust.loan.domain.repository.LoanRepository;
 
 @Component
-public class ListLoansUseCase {
+public final class ListLoansUseCase {
 
+    /** Repository for loan persistence. */
     private final LoanRepository loanRepository;
 
-    public ListLoansUseCase(LoanRepository loanRepository) {
+    /**
+     * Constructs a new ListLoansUseCase with the required repository.
+     *
+     * @param loanRepository the loan repository
+     */
+    public ListLoansUseCase(final LoanRepository loanRepository) {
         this.loanRepository = loanRepository;
     }
 
-    public Flux<LoanResponse> execute(ListLoansRequest request) {
+    /**
+     * Executes the list loans use case.
+     *
+     * @param request the list loans request
+     * @return a Flux with the list of loan responses
+     */
+    public Flux<LoanResponse> execute(final ListLoansRequest request) {
         return loanRepository.findByGroupId(request.groupId())
             .map(this::toResponse);
     }
 
-    private LoanResponse toResponse(Loan loan) {
+    /**
+     * Converts a Loan aggregate to a LoanResponse DTO.
+     *
+     * @param loan the loan aggregate
+     * @return the loan response
+     */
+    private LoanResponse toResponse(final Loan loan) {
         return new LoanResponse(
             loan.getId(),
             loan.getBorrowerId(),

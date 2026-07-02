@@ -5,6 +5,9 @@ import java.time.LocalDate;
 import java.util.UUID;
 import tz.co.kobatrust.loan.domain.value.LoanStatus;
 
+/**
+ * Response DTO for loan data.
+ */
 public record LoanResponse(
     UUID id,
     UUID borrowerId,
@@ -19,4 +22,5 @@ public record LoanResponse(
     BigDecimal totalRepaid,
     LoanStatus status,
     int daysOverdue
-) {}
+) { }
+

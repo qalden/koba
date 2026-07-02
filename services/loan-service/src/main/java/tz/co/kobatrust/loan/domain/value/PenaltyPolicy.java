@@ -3,9 +3,15 @@ package tz.co.kobatrust.loan.domain.value;
 import java.math.BigDecimal;
 import java.util.Objects;
 
+/**
+ * Value object representing penalty policy.
+ */
 public final class PenaltyPolicy {
 
+    /** Flat fee amount. */
     private final Money flatFeeAmount;
+
+    /** Percentage of principal. */
     private final BigDecimal percentageOfPrincipal;
 
     public PenaltyPolicy(Money flatFeeAmount, BigDecimal percentageOfPrincipal) {

@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
+/**
+ * Request DTO for creating a loan.
+ */
 public record CreateLoanRequest(
     UUID borrowerId,
     UUID groupId,
@@ -14,4 +17,5 @@ public record CreateLoanRequest(
     LocalDate endDate,
     BigDecimal penaltyFlatFee,
     BigDecimal penaltyPercentage
-) {}
+) { }
+

@@ -12,48 +12,65 @@ import tz.co.kobatrust.loan.domain.value.LoanTerms;
 import tz.co.kobatrust.loan.domain.value.Money;
 import tz.co.kobatrust.loan.domain.value.PenaltyPolicy;
 
+/**
+ * JPA entity for storing loan data in the database.
+ */
 @Table("loans")
 public class LoanEntity {
 
+    /** Loan ID. */
     @Id
     private UUID id;
 
+    /** Borrower ID. */
     @Column("borrower_id")
     private UUID borrowerId;
 
+    /** Group ID. */
     @Column("group_id")
     private UUID groupId;
 
+    /** Principal amount. */
     @Column("principal")
     private BigDecimal principal;
 
+    /** Interest rate percent. */
     @Column("interest_rate_percent")
     private BigDecimal interestRatePercent;
 
+    /** Cycle days. */
     @Column("cycle_days")
     private Integer cycleDays;
 
+    /** Disbursement date. */
     @Column("disbursement_date")
     private LocalDate disbursementDate;
 
+    /** End date. */
     @Column("end_date")
     private LocalDate endDate;
 
+    /** Penalty flat fee. */
     @Column("penalty_flat_fee")
     private BigDecimal penaltyFlatFee;
 
+    /** Penalty percentage. */
     @Column("penalty_percentage")
     private BigDecimal penaltyPercentage;
 
+    /** Total interest due. */
     @Column("total_interest_due")
     private BigDecimal totalInterestDue;
 
+    /** Total penalties due. */
     @Column("total_penalties_due")
     private BigDecimal totalPenaltiesDue;
 
+    /** Total repaid. */
     @Column("total_repaid")
     private BigDecimal totalRepaid;
 
+    /** Loan status. */
     @Column("status")
     private String status;
 
