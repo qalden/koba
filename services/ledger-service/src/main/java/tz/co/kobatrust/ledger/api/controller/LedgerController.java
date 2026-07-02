@@ -21,7 +21,7 @@ import tz.co.kobatrust.ledger.application.usecase.ListTransactionsUseCase;
 import tz.co.kobatrust.ledger.application.usecase.RecordTransactionUseCase;
 
 @RestController
-@RequestMapping("/api/ledger")
+@RequestMapping("/ledger")
 @Tag(name = "Ledger", description = "Transaction ledger and balance endpoints")
 public class LedgerController {
 

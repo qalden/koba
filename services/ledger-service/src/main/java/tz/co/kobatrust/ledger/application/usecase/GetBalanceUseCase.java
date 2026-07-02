@@ -23,7 +23,8 @@ public class GetBalanceUseCase {
 
     public Mono<BalanceResponse> execute(GetBalanceRequest request) {
         return transactionRepository.findByGroupId(request.groupId())
-            .collectList()
+            // TODO: P2 optimization — for large ledgers, implement running balance snapshots to avoid loading entire transaction history
+            .collectList()  // In-memory load acceptable for MVP, but needs optimization for production scale
             .map(transactions -> {
                 var runningBalance = balanceComputationService.computeBalance(transactions, request.asOf());
                 return new BalanceResponse(

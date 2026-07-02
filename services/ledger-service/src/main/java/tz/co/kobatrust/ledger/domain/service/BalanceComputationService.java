@@ -29,11 +29,4 @@ public class BalanceComputationService {
     public RunningBalance computeCurrentBalance(List<Transaction> transactions) {
         return computeBalance(transactions, LocalDate.now());
     }
-
-    public RunningBalance computeBalanceByMember(List<Transaction> memberTransactions, UUID memberId, LocalDate asOf) {
-        List<Transaction> filtered = memberTransactions.stream()
-            .filter(txn -> txn.getMemberId().equals(memberId))
-            .toList();
-        return computeBalance(filtered, asOf);
-    }
 }
