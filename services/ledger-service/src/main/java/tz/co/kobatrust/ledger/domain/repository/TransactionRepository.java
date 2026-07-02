@@ -9,7 +9,7 @@ import reactor.core.publisher.Mono;
 import tz.co.kobatrust.ledger.domain.aggregate.Transaction;
 
 public interface TransactionRepository {
-    Mono<Void> save(Transaction transaction);
+    Mono<Transaction> save(Transaction transaction);
     Mono<Optional<Transaction>> findById(UUID id);
     Flux<Transaction> findByGroupId(UUID groupId);
     Flux<Transaction> findByMemberId(UUID memberId);

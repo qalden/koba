@@ -25,11 +25,11 @@ public class TransactionRepositoryImpl implements TransactionRepository {
     }
 
     @Override
-    public Mono<Void> save(Transaction transaction) {
+    public Mono<Transaction> save(Transaction transaction) {
         return r2dbcRepository.save(TransactionEntity.fromDomain(transaction))
-            .then(Flux.fromIterable(transaction.getDomainEvents())
+            .flatMap(savedEntity -> Flux.fromIterable(transaction.getDomainEvents())
                 .flatMap(eventPublisher::publish)
-                .then());
+                .then(Mono.just(savedEntity.toDomain())));
     }
 
     @Override

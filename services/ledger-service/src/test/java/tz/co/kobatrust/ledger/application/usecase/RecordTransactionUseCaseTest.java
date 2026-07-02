@@ -47,9 +47,7 @@ public class RecordTransactionUseCaseTest {
             TransactionType.CONTRIBUTION
         );
 
-        when(transactionRepository.save(any(Transaction.class))).thenReturn(Mono.empty());
-        when(transactionRepository.findById(any(UUID.class)))
-            .thenReturn(Mono.just(java.util.Optional.of(savedTransaction)));
+        when(transactionRepository.save(any(Transaction.class))).thenReturn(Mono.just(savedTransaction));
 
         StepVerifier.create(recordTransactionUseCase.execute(request))
             .assertNext(response -> {
