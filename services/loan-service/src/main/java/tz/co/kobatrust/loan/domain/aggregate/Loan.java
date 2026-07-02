@@ -8,6 +8,8 @@ import java.util.UUID;
 import tz.co.kobatrust.loan.domain.event.DomainEvent;
 import tz.co.kobatrust.loan.domain.event.InterestAccrued;
 import tz.co.kobatrust.loan.domain.event.LoanCreated;
+import tz.co.kobatrust.loan.domain.event.LoanRepaid;
+import tz.co.kobatrust.loan.domain.event.LoanSettled;
 import tz.co.kobatrust.loan.domain.event.LoanStatusChanged;
 import tz.co.kobatrust.loan.domain.value.LoanStatus;
 import tz.co.kobatrust.loan.domain.value.LoanTerms;
@@ -123,13 +125,24 @@ public class Loan {
         recordEvent(new LoanStatusChanged(id, borrowerId, oldStatus, status, asOf));
     }
 
+    public void recordRepayment(Money amount) {
+        if (status == LoanStatus.SETTLED) {
+            throw new IllegalStateException("Cannot record repayment on settled loan");
+        }
+        if (amount == null || amount.isNegative()) {
+            throw new IllegalArgumentException("Repayment amount must be positive");
+        }
+        totalRepaid = totalRepaid.add(amount);
+        recordEvent(new LoanRepaid(id, borrowerId, amount));
+    }
+
     public void settle(LocalDate asOf) {
         if (status == LoanStatus.SETTLED) {
             return;
         }
         LoanStatus oldStatus = status;
         this.status = LoanStatus.SETTLED;
-        recordEvent(new LoanStatusChanged(id, borrowerId, oldStatus, status, asOf));
+        recordEvent(new LoanSettled(id, borrowerId, asOf));
     }
 
     public Money getOutstandingBalance() {
