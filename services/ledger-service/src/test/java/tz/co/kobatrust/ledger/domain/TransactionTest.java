@@ -13,7 +13,7 @@ import tz.co.kobatrust.ledger.domain.value.TransactionType;
 public class TransactionTest {
 
     @Test
-    public void recordTransactionCreatesWithCompletedStatus() {
+    public void recordTransactionCreatesWithRecordedStatus() {
         UUID memberId = UUID.randomUUID();
         UUID groupId = UUID.randomUUID();
         Money amount = Money.of(BigDecimal.valueOf(50_000));
@@ -24,7 +24,7 @@ public class TransactionTest {
         assertEquals(groupId, txn.getGroupId());
         assertEquals(amount, txn.getAmount());
         assertEquals(TransactionType.CONTRIBUTION, txn.getType());
-        assertEquals(TransactionStatus.COMPLETED, txn.getStatus());
+        assertEquals(TransactionStatus.RECORDED, txn.getStatus());
     }
 
     @Test

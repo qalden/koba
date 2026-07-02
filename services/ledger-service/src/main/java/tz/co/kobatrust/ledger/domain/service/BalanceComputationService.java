@@ -17,7 +17,8 @@ public class BalanceComputationService {
         Money balance = Money.of(BigDecimal.ZERO);
         for (Transaction txn : transactions) {
             if (txn.getRecordedDate().isBefore(asOf) || txn.getRecordedDate().isEqual(asOf)) {
-                if (txn.getStatus() == TransactionStatus.COMPLETED) {
+                // Include RECORDED and SETTLED transactions in balance; exclude REVERSED
+                if (txn.getStatus() != TransactionStatus.REVERSED) {
                     balance = balance.add(txn.getAmount());
                 }
             }

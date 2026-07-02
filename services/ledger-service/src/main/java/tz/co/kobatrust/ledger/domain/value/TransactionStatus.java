@@ -1,8 +1,9 @@
 package tz.co.kobatrust.ledger.domain.value;
 
 public enum TransactionStatus {
-    PENDING("pending"),
-    COMPLETED("completed");
+    RECORDED("recorded"),
+    SETTLED("settled"),
+    REVERSED("reversed");
 
     private final String code;
 

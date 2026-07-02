@@ -19,7 +19,7 @@ public class BalanceComputationServiceTest {
     private final BalanceComputationService service = new BalanceComputationService();
 
     @Test
-    public void computeBalanceSumsAllCompletedTransactions() {
+    public void computeBalanceSumsAllRecordedTransactions() {
         UUID groupId = UUID.randomUUID();
         UUID memberId = UUID.randomUUID();
 
