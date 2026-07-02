@@ -86,4 +86,25 @@ public class BalanceComputationServiceTest {
 
         assertEquals(0, BigDecimal.valueOf(100_000).compareTo(member1Balance.getBalance().getAmount()));
     }
+
+    @Test
+    public void testReversedTransactionsExcludedFromBalance() {
+        UUID groupId = UUID.randomUUID();
+        UUID memberId = UUID.randomUUID();
+
+        Transaction txn1 = Transaction.record(memberId, groupId, Money.of(BigDecimal.valueOf(1000)), TransactionType.CONTRIBUTION);
+        Transaction txn2 = Transaction.record(memberId, groupId, Money.of(BigDecimal.valueOf(500)), TransactionType.CONTRIBUTION);
+
+        // Reverse the second transaction
+        txn2.reverse("data correction");
+
+        List<Transaction> transactions = new ArrayList<>();
+        transactions.add(txn1);
+        transactions.add(txn2);
+
+        RunningBalance balance = service.computeCurrentBalance(transactions);
+
+        // Only the first transaction should count; the reversed one should be excluded
+        assertEquals(0, BigDecimal.valueOf(1000).compareTo(balance.getBalance().getAmount()));
+    }
 }
