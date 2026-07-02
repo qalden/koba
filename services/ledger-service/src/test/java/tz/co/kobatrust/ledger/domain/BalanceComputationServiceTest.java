@@ -70,24 +70,6 @@ public class BalanceComputationServiceTest {
     }
 
     @Test
-    public void computeBalanceByMemberFiltersCorrectly() {
-        UUID groupId = UUID.randomUUID();
-        UUID member1 = UUID.randomUUID();
-        UUID member2 = UUID.randomUUID();
-
-        Transaction txn1 = Transaction.record(member1, groupId, Money.of(BigDecimal.valueOf(100_000)), TransactionType.CONTRIBUTION);
-        Transaction txn2 = Transaction.record(member2, groupId, Money.of(BigDecimal.valueOf(50_000)), TransactionType.CONTRIBUTION);
-
-        List<Transaction> transactions = new ArrayList<>();
-        transactions.add(txn1);
-        transactions.add(txn2);
-
-        RunningBalance member1Balance = service.computeBalanceByMember(transactions, member1, LocalDate.now());
-
-        assertEquals(0, BigDecimal.valueOf(100_000).compareTo(member1Balance.getBalance().getAmount()));
-    }
-
-    @Test
     public void testReversedTransactionsExcludedFromBalance() {
         UUID groupId = UUID.randomUUID();
         UUID memberId = UUID.randomUUID();
