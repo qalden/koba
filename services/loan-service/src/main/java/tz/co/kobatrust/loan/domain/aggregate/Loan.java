@@ -19,7 +19,7 @@ import tz.co.kobatrust.loan.domain.value.PenaltyPolicy;
 /**
  * Loan aggregate root entity.
  */
-public class Loan {
+public final class Loan {
 
     /** Loan ID. */
     private final UUID id;
@@ -51,17 +51,32 @@ public class Loan {
     /** Domain events. */
     private final List<DomainEvent> domainEvents;
 
+    /**
+     * Private constructor for Loan.
+     *
+     * @param id the loan ID
+     * @param borrowerId the borrower ID
+     * @param groupId the group ID
+     * @param terms the loan terms
+     * @param penaltyPolicy the penalty policy
+     * @param totalInterestDue the total interest due
+     * @param totalPenaltiesDue the total penalties due
+     * @param totalRepaid the total repaid amount
+     * @param status the loan status
+     */
+    // CHECKSTYLE.OFF: HiddenField
     private Loan(
-        UUID id,
-        UUID borrowerId,
-        UUID groupId,
-        LoanTerms terms,
-        PenaltyPolicy penaltyPolicy,
-        Money totalInterestDue,
-        Money totalPenaltiesDue,
-        Money totalRepaid,
-        LoanStatus status
+        final UUID id,
+        final UUID borrowerId,
+        final UUID groupId,
+        final LoanTerms terms,
+        final PenaltyPolicy penaltyPolicy,
+        final Money totalInterestDue,
+        final Money totalPenaltiesDue,
+        final Money totalRepaid,
+        final LoanStatus status
     ) {
+        // CHECKSTYLE.ON: HiddenField
         this.id = id;
         this.borrowerId = borrowerId;
         this.groupId = groupId;
@@ -74,11 +89,20 @@ public class Loan {
         this.domainEvents = new ArrayList<>();
     }
 
+    /**
+     * Factory method to create a new loan with terms.
+     *
+     * @param borrowerId the borrower ID
+     * @param groupId the group ID
+     * @param terms the loan terms
+     * @param penaltyPolicy the penalty policy
+     * @return a new Loan instance
+     */
     public static Loan createWithTerms(
-        UUID borrowerId,
-        UUID groupId,
-        LoanTerms terms,
-        PenaltyPolicy penaltyPolicy
+        final UUID borrowerId,
+        final UUID groupId,
+        final LoanTerms terms,
+        final PenaltyPolicy penaltyPolicy
     ) {
         Loan loan = new Loan(
             UUID.randomUUID(),
@@ -91,20 +115,41 @@ public class Loan {
             Money.of(BigDecimal.ZERO),
             LoanStatus.ACTIVE
         );
-        loan.recordEvent(new LoanCreated(loan.id, loan.borrowerId, loan.groupId, loan.terms));
+        loan.recordEvent(
+            new LoanCreated(
+                loan.id,
+                loan.borrowerId,
+                loan.groupId,
+                loan.terms
+            )
+        );
         return loan;
     }
 
+    /**
+     * Factory method to reconstitute a Loan from stored state.
+     *
+     * @param id the loan ID
+     * @param borrowerId the borrower ID
+     * @param groupId the group ID
+     * @param terms the loan terms
+     * @param penaltyPolicy the penalty policy
+     * @param totalInterestDue the total interest due
+     * @param totalPenaltiesDue the total penalties due
+     * @param totalRepaid the total repaid amount
+     * @param status the loan status
+     * @return a reconstituted Loan instance
+     */
     public static Loan reconstitute(
-        UUID id,
-        UUID borrowerId,
-        UUID groupId,
-        LoanTerms terms,
-        PenaltyPolicy penaltyPolicy,
-        Money totalInterestDue,
-        Money totalPenaltiesDue,
-        Money totalRepaid,
-        LoanStatus status
+        final UUID id,
+        final UUID borrowerId,
+        final UUID groupId,
+        final LoanTerms terms,
+        final PenaltyPolicy penaltyPolicy,
+        final Money totalInterestDue,
+        final Money totalPenaltiesDue,
+        final Money totalRepaid,
+        final LoanStatus status
     ) {
         return new Loan(
             id,
@@ -119,18 +164,41 @@ public class Loan {
         );
     }
 
-    public void accrueInterestForCycle(int cycle) {
+    /**
+     * Accrues interest for a specific cycle on this loan.
+     *
+     * @param cycle the interest cycle number
+     * @throws IllegalStateException if the loan is settled
+     */
+    public void accrueInterestForCycle(final int cycle) {
         if (status == LoanStatus.SETTLED) {
-            throw new IllegalStateException("Cannot accrue interest on settled loan");
+            throw new IllegalStateException(
+                "Cannot accrue interest on settled loan"
+            );
         }
         Money cycleInterest = terms.calculateMonthlyInterest();
         totalInterestDue = totalInterestDue.add(cycleInterest);
-        recordEvent(new InterestAccrued(id, borrowerId, cycleInterest, cycle));
+        recordEvent(
+            new InterestAccrued(
+                id,
+                borrowerId,
+                cycleInterest,
+                cycle
+            )
+        );
     }
 
-    public void markOverdue(LocalDate asOf) {
+    /**
+     * Marks this loan as overdue as of a specific date.
+     *
+     * @param asOf the date to check overdue status
+     * @throws IllegalStateException if the loan is already settled
+     */
+    public void markOverdue(final LocalDate asOf) {
         if (status == LoanStatus.SETTLED) {
-            throw new IllegalStateException("Cannot mark settled loan as overdue");
+            throw new IllegalStateException(
+                "Cannot mark settled loan as overdue"
+            );
         }
         if (status == LoanStatus.OVERDUE) {
             return;
@@ -140,25 +208,53 @@ public class Loan {
 
         int daysOverdue = terms.daysOverdue(asOf);
         if (daysOverdue > 0) {
-            Money penalties = penaltyPolicy.calculatePenalty(terms.getPrincipal(), daysOverdue, terms.getCycleDays());
+            Money penalties = penaltyPolicy.calculatePenalty(
+                terms.getPrincipal(),
+                daysOverdue,
+                terms.getCycleDays()
+            );
             totalPenaltiesDue = totalPenaltiesDue.add(penalties);
         }
 
-        recordEvent(new LoanStatusChanged(id, borrowerId, oldStatus, status, asOf));
+        recordEvent(
+            new LoanStatusChanged(
+                id,
+                borrowerId,
+                oldStatus,
+                status,
+                asOf
+            )
+        );
     }
 
-    public void recordRepayment(Money amount) {
+    /**
+     * Records a repayment on this loan.
+     *
+     * @param amount the repayment amount
+     * @throws IllegalStateException if the loan is already settled
+     * @throws IllegalArgumentException if amount is null or negative
+     */
+    public void recordRepayment(final Money amount) {
         if (status == LoanStatus.SETTLED) {
-            throw new IllegalStateException("Cannot record repayment on settled loan");
+            throw new IllegalStateException(
+                "Cannot record repayment on settled loan"
+            );
         }
         if (amount == null || amount.isNegative()) {
-            throw new IllegalArgumentException("Repayment amount must be positive");
+            throw new IllegalArgumentException(
+                "Repayment amount must be positive"
+            );
         }
         totalRepaid = totalRepaid.add(amount);
         recordEvent(new LoanRepaid(id, borrowerId, amount));
     }
 
-    public void settle(LocalDate asOf) {
+    /**
+     * Settles this loan as of a specific date.
+     *
+     * @param asOf the date the loan is settled
+     */
+    public void settle(final LocalDate asOf) {
         if (status == LoanStatus.SETTLED) {
             return;
         }
@@ -167,60 +263,135 @@ public class Loan {
         recordEvent(new LoanSettled(id, borrowerId, asOf));
     }
 
+    /**
+     * Gets the outstanding balance (principal minus repaid).
+     *
+     * @return the outstanding balance
+     */
     public Money getOutstandingBalance() {
         Money outstanding = terms.getPrincipal().subtract(totalRepaid);
-        return outstanding.isNegative() ? Money.of(BigDecimal.ZERO) : outstanding;
+        return outstanding.isNegative()
+            ? Money.of(BigDecimal.ZERO)
+            : outstanding;
     }
 
+    /**
+     * Gets the total amount due (outstanding + interest + penalties).
+     *
+     * @return the total due
+     */
     public Money getTotalDue() {
-        return getOutstandingBalance().add(totalInterestDue).add(totalPenaltiesDue);
+        return getOutstandingBalance()
+            .add(totalInterestDue)
+            .add(totalPenaltiesDue);
     }
 
-    public int getDaysOverdue(LocalDate asOf) {
+    /**
+     * Gets the number of days this loan is overdue.
+     *
+     * @param asOf the date to check overdue status
+     * @return the number of days overdue
+     */
+    public int getDaysOverdue(final LocalDate asOf) {
         return terms.daysOverdue(asOf);
     }
 
+    /**
+     * Gets the loan ID.
+     *
+     * @return the loan ID
+     */
     public UUID getId() {
         return id;
     }
 
+    /**
+     * Gets the borrower ID.
+     *
+     * @return the borrower ID
+     */
     public UUID getBorrowerId() {
         return borrowerId;
     }
 
+    /**
+     * Gets the group ID.
+     *
+     * @return the group ID
+     */
     public UUID getGroupId() {
         return groupId;
     }
 
+    /**
+     * Gets the loan terms.
+     *
+     * @return the loan terms
+     */
     public LoanTerms getTerms() {
         return terms;
     }
 
+    /**
+     * Gets the penalty policy.
+     *
+     * @return the penalty policy
+     */
     public PenaltyPolicy getPenaltyPolicy() {
         return penaltyPolicy;
     }
 
+    /**
+     * Gets the total interest due.
+     *
+     * @return the total interest due
+     */
     public Money getTotalInterestDue() {
         return totalInterestDue;
     }
 
+    /**
+     * Gets the total penalties due.
+     *
+     * @return the total penalties due
+     */
     public Money getTotalPenaltiesDue() {
         return totalPenaltiesDue;
     }
 
+    /**
+     * Gets the total amount repaid.
+     *
+     * @return the total repaid
+     */
     public Money getTotalRepaid() {
         return totalRepaid;
     }
 
+    /**
+     * Gets the current loan status.
+     *
+     * @return the loan status
+     */
     public LoanStatus getStatus() {
         return status;
     }
 
+    /**
+     * Gets a copy of all domain events recorded for this loan.
+     *
+     * @return a list of domain events
+     */
     public List<DomainEvent> getDomainEvents() {
         return new ArrayList<>(domainEvents);
     }
 
-    private void recordEvent(DomainEvent event) {
+    /**
+     * Records a domain event on this loan.
+     *
+     * @param event the domain event to record
+     */
+    private void recordEvent(final DomainEvent event) {
         domainEvents.add(event);
     }
 }
