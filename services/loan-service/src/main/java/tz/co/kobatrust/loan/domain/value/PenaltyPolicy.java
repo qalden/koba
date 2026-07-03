@@ -14,6 +14,7 @@ public final class PenaltyPolicy {
     /** Percentage of principal. */
     private final BigDecimal percentageOfPrincipal;
 
+    // CHECKSTYLE.OFF: HiddenField
     /**
      * Constructs a new PenaltyPolicy value object.
      *
@@ -21,12 +22,10 @@ public final class PenaltyPolicy {
      * @param percentageOfPrincipal the penalty percentage of principal
      * @throws IllegalArgumentException if percentage is negative
      */
-    // CHECKSTYLE.OFF: HiddenField - Constructor parameters necessarily hide fields
     public PenaltyPolicy(
         final Money flatFeeAmount,
         final BigDecimal percentageOfPrincipal
     ) {
-        // CHECKSTYLE.ON: HiddenField
         Objects.requireNonNull(
             flatFeeAmount,
             "Flat fee amount cannot be null"
@@ -45,6 +44,7 @@ public final class PenaltyPolicy {
         this.flatFeeAmount = flatFeeAmount;
         this.percentageOfPrincipal = percentageOfPrincipal;
     }
+    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Calculates the penalty amount for a given overdue period.
@@ -64,13 +64,16 @@ public final class PenaltyPolicy {
         }
 
         final int minCycles = 1;
+        final int percentDivisor = 100;
         int cyclesOverdue = Math.max(
             minCycles,
             (daysOverdue + cycleDays - 1) / cycleDays
         );
 
         Money percentagePenalty = principal.multiply(
-            percentageOfPrincipal.divide(BigDecimal.valueOf(100))
+            percentageOfPrincipal.divide(
+                BigDecimal.valueOf(percentDivisor)
+            )
         );
         Money totalPerCycle = flatFeeAmount.add(percentagePenalty);
 

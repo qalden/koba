@@ -13,4 +13,4 @@ public record ReconciliationCycleResponse(
     String status,
     LocalDateTime syncedAt,
     LocalDateTime resolvedAt
-) {}
+)  { }

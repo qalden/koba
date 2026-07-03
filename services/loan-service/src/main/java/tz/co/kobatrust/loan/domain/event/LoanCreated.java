@@ -20,6 +20,7 @@ public final class LoanCreated extends DomainEvent {
     /** Loan terms. */
     private final LoanTerms terms;
 
+    // CHECKSTYLE.OFF: HiddenField
     /**
      * Constructs a new LoanCreated event.
      *
@@ -28,19 +29,18 @@ public final class LoanCreated extends DomainEvent {
      * @param groupId the group ID
      * @param terms the loan terms
      */
-    // CHECKSTYLE.OFF: HiddenField
     public LoanCreated(
             final UUID loanId,
             final UUID borrowerId,
             final UUID groupId,
             final LoanTerms terms) {
-        // CHECKSTYLE.ON: HiddenField
         super(loanId, "Loan");
         this.loanId = loanId;
         this.borrowerId = borrowerId;
         this.groupId = groupId;
         this.terms = terms;
     }
+    // CHECKSTYLE.ON: HiddenField
 
     @Override
     public String getEventType() {

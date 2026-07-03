@@ -17,16 +17,16 @@ public enum LoanStatus {
     /** The status code. */
     private final String code;
 
+    // CHECKSTYLE.OFF: HiddenField
     /**
      * Constructs a LoanStatus with a code.
      *
      * @param code the status code
      */
-    // CHECKSTYLE.OFF: HiddenField - Constructor parameters necessarily hide fields
     LoanStatus(final String code) {
-        // CHECKSTYLE.ON: HiddenField
         this.code = code;
     }
+    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Gets the status code.

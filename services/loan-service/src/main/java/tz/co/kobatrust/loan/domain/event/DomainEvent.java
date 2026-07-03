@@ -20,23 +20,23 @@ public abstract class DomainEvent {
     /** Aggregate type. */
     private final String aggregateType;
 
+    // CHECKSTYLE.OFF: HiddenField
     /**
      * Constructs a new DomainEvent.
      *
      * @param aggregateId the aggregate ID
      * @param aggregateType the aggregate type
      */
-    // CHECKSTYLE.OFF: HiddenField
     protected DomainEvent(
         final UUID aggregateId,
         final String aggregateType
     ) {
-        // CHECKSTYLE.ON: HiddenField
         this.id = UUID.randomUUID();
         this.occurredAt = Instant.now();
         this.aggregateId = aggregateId;
         this.aggregateType = aggregateType;
     }
+    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Gets the event ID.
@@ -81,6 +81,11 @@ public abstract class DomainEvent {
         return aggregateType;
     }
 
+    /**
+     * Returns a string representation of this domain event.
+     *
+     * @return a string representation
+     */
     @Override
     public String toString() {
         return getClass().getSimpleName()

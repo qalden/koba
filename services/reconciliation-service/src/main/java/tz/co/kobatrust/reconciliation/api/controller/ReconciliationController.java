@@ -39,31 +39,58 @@ import tz.co.kobatrust.reconciliation.application.usecase.SyncExternalBalanceUse
  * 3. Handle errors via exception handlers (advice)
  *
  * Endpoints:
- * POST /api/reconciliation/sync — SyncExternalBalanceUseCase
- * POST /api/reconciliation/resolve — ResolveVarianceUseCase
- * GET /api/reconciliation/variance-block-status — CheckVarianceBlocksUseCase
- * POST /api/reconciliation/negative-pool-override — ApproveLoanDisbursementWithNegativePoolOverrideUseCase
- * POST /api/reconciliation/check-negative-pool — CheckNegativePoolAllowsUseCaseWithOverride
- * GET /api/reconciliation/status — GetReconciliationStatusUseCase
+ * - POST /api/reconciliation/sync — SyncExternalBalanceUseCase
+ * - POST /api/reconciliation/resolve — ResolveVarianceUseCase
+ * - GET /api/reconciliation/variance-block-status — CheckVarianceBlocksUseCase
+ * - POST /api/reconciliation/negative-pool-override — ApproveLoanDisbursementWithNegativePoolOverrideUseCase
+ * - POST /api/reconciliation/check-negative-pool — CheckNegativePoolAllowsUseCaseWithOverride
+ * - GET /api/reconciliation/status — GetReconciliationStatusUseCase
  */
 @RestController
 @RequestMapping("/api/reconciliation")
-public class ReconciliationController {
+public final class ReconciliationController {
 
+    /** Use case for syncing external balance. */
     private final SyncExternalBalanceUseCase syncExternalBalanceUseCase;
+
+    /** Use case for resolving variance. */
     private final ResolveVarianceUseCase resolveVarianceUseCase;
+
+    /** Use case for checking variance blocks. */
     private final CheckVarianceBlocksUseCase checkVarianceBlocksUseCase;
-    private final ApproveLoanDisbursementWithNegativePoolOverrideUseCase approveLoanDisbursementUseCase;
-    private final CheckNegativePoolAllowsUseCaseWithOverride checkNegativePoolAllowsUseCase;
+
+    /** Use case for approving loan disbursement with override. */
+    private final ApproveLoanDisbursementWithNegativePoolOverrideUseCase
+            approveLoanDisbursementUseCase;
+
+    /** Use case for checking negative pool allowance. */
+    private final CheckNegativePoolAllowsUseCaseWithOverride
+            checkNegativePoolAllowsUseCase;
+
+    /** Use case for getting reconciliation status. */
     private final GetReconciliationStatusUseCase getReconciliationStatusUseCase;
 
+    /**
+     * Constructs a new ReconciliationController with the required use cases.
+     *
+     * @param syncExternalBalanceUseCase the sync external balance use case
+     * @param resolveVarianceUseCase the resolve variance use case
+     * @param checkVarianceBlocksUseCase the check variance blocks use case
+     * @param approveLoanDisbursementUseCase the approve loan disbursement use case
+     * @param checkNegativePoolAllowsUseCase the check negative pool allows use case
+     * @param getReconciliationStatusUseCase the get reconciliation status use case
+     */
     public ReconciliationController(
-        SyncExternalBalanceUseCase syncExternalBalanceUseCase,
-        ResolveVarianceUseCase resolveVarianceUseCase,
-        CheckVarianceBlocksUseCase checkVarianceBlocksUseCase,
-        ApproveLoanDisbursementWithNegativePoolOverrideUseCase approveLoanDisbursementUseCase,
-        CheckNegativePoolAllowsUseCaseWithOverride checkNegativePoolAllowsUseCase,
-        GetReconciliationStatusUseCase getReconciliationStatusUseCase
+            // CHECKSTYLE.OFF: HiddenField
+            final SyncExternalBalanceUseCase syncExternalBalanceUseCase,
+            final ResolveVarianceUseCase resolveVarianceUseCase,
+            final CheckVarianceBlocksUseCase checkVarianceBlocksUseCase,
+            final ApproveLoanDisbursementWithNegativePoolOverrideUseCase
+                    approveLoanDisbursementUseCase,
+            final CheckNegativePoolAllowsUseCaseWithOverride
+                    checkNegativePoolAllowsUseCase,
+            final GetReconciliationStatusUseCase getReconciliationStatusUseCase
+            // CHECKSTYLE.ON: HiddenField
     ) {
         this.syncExternalBalanceUseCase = syncExternalBalanceUseCase;
         this.resolveVarianceUseCase = resolveVarianceUseCase;
@@ -74,73 +101,94 @@ public class ReconciliationController {
     }
 
     /**
-     * POST /api/reconciliation/sync
      * Sync external balance from M-Koba and compute variance.
+     *
+     * @param request the sync external balance request
+     * @param bookBalance the book balance
+     * @return a Mono with the sync external balance response
      */
     @PostMapping("/sync")
     public Mono<SyncExternalBalanceResponse> syncExternalBalance(
-        @RequestBody SyncExternalBalanceRequest request,
-        @RequestParam BigDecimal bookBalance
+            @RequestBody final SyncExternalBalanceRequest request,
+            @RequestParam final BigDecimal bookBalance
     ) {
         return syncExternalBalanceUseCase.execute(request, bookBalance);
     }
 
     /**
-     * POST /api/reconciliation/resolve
      * Resolve variance by manual correction.
+     *
+     * @param request the resolve variance request
+     * @return a Mono with the resolve variance response
      */
     @PostMapping("/resolve")
     public Mono<ResolveVarianceResponse> resolveVariance(
-        @RequestBody ResolveVarianceRequest request
+            @RequestBody final ResolveVarianceRequest request
     ) {
         return resolveVarianceUseCase.execute(request);
     }
 
     /**
-     * GET /api/reconciliation/variance-block-status
      * Check if unresolved variance blocks operations.
+     *
+     * @param groupId the group ID
+     * @return a Mono with the check variance blocks response
      */
     @GetMapping("/variance-block-status")
     public Mono<CheckVarianceBlocksResponse> checkVarianceBlocks(
-        @RequestParam UUID groupId
+            @RequestParam final UUID groupId
     ) {
-        return checkVarianceBlocksUseCase.execute(new CheckVarianceBlocksRequest(groupId));
+        return checkVarianceBlocksUseCase.execute(
+                new CheckVarianceBlocksRequest(groupId)
+        );
     }
 
     /**
-     * POST /api/reconciliation/negative-pool-override
      * Approve a negative pool disbursement override.
      * Returns 201 Created when override is successfully created.
+     *
+     * @param request the approve loan disbursement request
+     * @return a Mono with the approve override response
      */
     @PostMapping("/negative-pool-override")
-    public Mono<ResponseEntity<ApproveOverrideResponse>> approveLoanDisbursementWithOverride(
-        @RequestBody ApproveLoanDisbursementWithNegativePoolOverrideRequest request
+    public Mono<ResponseEntity<ApproveOverrideResponse>>
+            approveLoanDisbursementWithOverride(
+            @RequestBody final
+                    ApproveLoanDisbursementWithNegativePoolOverrideRequest request
     ) {
         return approveLoanDisbursementUseCase.execute(request)
-            .map(response -> ResponseEntity.status(HttpStatus.CREATED).body(response));
+            .map(response -> ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body(response));
     }
 
     /**
-     * POST /api/reconciliation/check-negative-pool
      * Check if negative pool disbursement is allowed (with override mark-as-used).
      *
      * CRITICAL: This endpoint marks the override as USED if needed.
+     *
+     * @param request the check negative pool allows request
+     * @return a Mono with the check negative pool allows response
      */
     @PostMapping("/check-negative-pool")
     public Mono<CheckNegativePoolAllowsResponse> checkNegativePoolAllows(
-        @RequestBody CheckNegativePoolAllowsRequest request
+            @RequestBody final CheckNegativePoolAllowsRequest request
     ) {
         return checkNegativePoolAllowsUseCase.execute(request);
     }
 
     /**
-     * GET /api/reconciliation/status
      * Retrieve current reconciliation status (cycle + active overrides).
+     *
+     * @param groupId the group ID
+     * @return a Mono with the reconciliation status response
      */
     @GetMapping("/status")
     public Mono<GetReconciliationStatusResponse> getReconciliationStatus(
-        @RequestParam UUID groupId
+            @RequestParam final UUID groupId
     ) {
-        return getReconciliationStatusUseCase.execute(new GetReconciliationStatusRequest(groupId));
+        return getReconciliationStatusUseCase.execute(
+                new GetReconciliationStatusRequest(groupId)
+        );
     }
 }

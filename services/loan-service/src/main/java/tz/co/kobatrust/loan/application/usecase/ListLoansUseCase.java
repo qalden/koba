@@ -20,7 +20,9 @@ public final class ListLoansUseCase {
      * @param loanRepository the loan repository
      */
     // CHECKSTYLE.OFF: HiddenField
+    // CHECKSTYLE.OFF: HiddenField
     public ListLoansUseCase(final LoanRepository loanRepository) {
+        // CHECKSTYLE.ON: HiddenField
         this.loanRepository = loanRepository;
     }
     // CHECKSTYLE.ON: HiddenField

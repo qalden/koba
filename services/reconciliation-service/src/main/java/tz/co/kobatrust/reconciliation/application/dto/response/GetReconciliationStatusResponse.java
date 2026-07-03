@@ -7,4 +7,4 @@ public record GetReconciliationStatusResponse(
     UUID groupId,
     ReconciliationCycleResponse latestCycle,
     List<ApprovedOverrideResponse> activeOverrides
-) {}
+)  { }

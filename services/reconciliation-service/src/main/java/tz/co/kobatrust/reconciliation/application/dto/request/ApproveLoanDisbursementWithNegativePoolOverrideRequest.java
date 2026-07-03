@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+/** Request to approve loan disbursement with negative pool override. */
 public record ApproveLoanDisbursementWithNegativePoolOverrideRequest(
     UUID groupId,
     UUID memberId,
@@ -11,4 +12,4 @@ public record ApproveLoanDisbursementWithNegativePoolOverrideRequest(
     LocalDateTime expiresAt,
     String approvedBy,
     String reason
-) {}
+) { }

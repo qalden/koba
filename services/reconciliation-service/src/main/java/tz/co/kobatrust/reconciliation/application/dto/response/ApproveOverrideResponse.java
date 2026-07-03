@@ -7,4 +7,4 @@ public record ApproveOverrideResponse(
     UUID overrideId,
     String status,
     LocalDateTime expiresAt
-) {}
+)  { }

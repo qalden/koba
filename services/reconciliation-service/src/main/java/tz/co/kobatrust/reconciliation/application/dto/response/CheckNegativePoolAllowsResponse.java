@@ -6,4 +6,4 @@ public record CheckNegativePoolAllowsResponse(
     boolean allowed,
     boolean overrideUsed,
     UUID overrideId
-) {}
+)  { }

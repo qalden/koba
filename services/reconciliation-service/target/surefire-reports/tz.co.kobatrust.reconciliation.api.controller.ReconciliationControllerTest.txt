@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: tz.co.kobatrust.reconciliation.api.controller.ReconciliationControllerTest
 -------------------------------------------------------------------------------
-Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.113 s -- in tz.co.kobatrust.reconciliation.api.controller.ReconciliationControllerTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.139 s -- in tz.co.kobatrust.reconciliation.api.controller.ReconciliationControllerTest

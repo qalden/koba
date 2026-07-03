@@ -7,4 +7,4 @@ public record ResolveVarianceResponse(
     UUID groupId,
     String status,
     LocalDateTime resolvedAt
-) {}
+)  { }

@@ -57,26 +57,22 @@ public final class LoanRepositoryImpl implements LoanRepository {
             .map(entity -> Optional.of(entity.toDomain()))
             .switchIfEmpty(Mono.just(Optional.empty()));
     }
-    // CHECKSTYLE.ON: HiddenField
 
     @Override
     public Flux<Loan> findByBorrowerId(final UUID borrowerId) {
         return r2dbcRepository.findByBorrowerId(borrowerId)
             .map(LoanEntity::toDomain);
     }
-    // CHECKSTYLE.ON: HiddenField
 
     @Override
     public Flux<Loan> findByGroupId(final UUID groupId) {
         return r2dbcRepository.findByGroupId(groupId)
             .map(LoanEntity::toDomain);
     }
-    // CHECKSTYLE.ON: HiddenField
 
     @Override
     public Flux<Loan> findByStatus(final LoanStatus status) {
         return r2dbcRepository.findByStatus(status.name())
             .map(LoanEntity::toDomain);
     }
-    // CHECKSTYLE.ON: HiddenField
 }

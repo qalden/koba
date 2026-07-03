@@ -7,4 +7,4 @@ public record SyncExternalBalanceResponse(
     UUID groupId,
     BigDecimal variance,
     String status
-) {}
+)  { }

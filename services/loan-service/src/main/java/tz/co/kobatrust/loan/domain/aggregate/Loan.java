@@ -64,7 +64,7 @@ public final class Loan {
      * @param totalRepaid the total repaid amount
      * @param status the loan status
      */
-    // CHECKSTYLE.OFF: HiddenField
+    // CHECKSTYLE.OFF: HiddenField,ParameterNumber
     private Loan(
         final UUID id,
         final UUID borrowerId,
@@ -164,6 +164,7 @@ public final class Loan {
             status
         );
     }
+    // CHECKSTYLE.ON: ParameterNumber
 
     /**
      * Accrues interest for a specific cycle on this loan.

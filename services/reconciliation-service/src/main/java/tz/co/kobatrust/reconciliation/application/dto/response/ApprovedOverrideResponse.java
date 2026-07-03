@@ -12,4 +12,4 @@ public record ApprovedOverrideResponse(
     String status,
     LocalDateTime expiresAt,
     LocalDateTime approvedAt
-) {}
+)  { }

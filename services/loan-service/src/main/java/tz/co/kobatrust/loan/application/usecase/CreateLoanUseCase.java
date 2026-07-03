@@ -22,11 +22,8 @@ public final class CreateLoanUseCase {
      *
      * @param loanRepository the loan repository
      */
-    public CreateLoanUseCase(
-            // CHECKSTYLE.OFF: HiddenField
-            final LoanRepository loanRepository
-            // CHECKSTYLE.ON: HiddenField
-    ) {
+    @SuppressWarnings("checkstyle:HiddenField")
+    public CreateLoanUseCase(final LoanRepository loanRepository) {
         this.loanRepository = loanRepository;
     }
 
