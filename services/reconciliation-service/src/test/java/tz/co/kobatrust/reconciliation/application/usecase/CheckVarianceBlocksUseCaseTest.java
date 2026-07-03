@@ -71,8 +71,11 @@ class CheckVarianceBlocksUseCaseTest {
         CheckVarianceBlocksRequest request = new CheckVarianceBlocksRequest(groupId);
 
         StepVerifier.create(useCase.execute(request))
-            .expectError()
-            .verify();
+            .assertNext(response -> {
+                assertTrue(response.isBlocked());
+                assertNotNull(response.reason());
+            })
+            .verifyComplete();
     }
 
     @Test
