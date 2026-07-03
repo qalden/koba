@@ -49,9 +49,9 @@ public class GetReconciliationStatusUseCase {
 
         return Mono.zip(cycleResponseMono, overridesResponseMono)
             .map(tuple -> new GetReconciliationStatusResponse(
-                request.groupId(),
                 tuple.getT1().orElse(null),
-                tuple.getT2()
+                tuple.getT2(),
+                false
             ));
     }
 
@@ -64,7 +64,8 @@ public class GetReconciliationStatusUseCase {
             cycle.getVariance(),
             cycle.getStatus().name(),
             cycle.getSyncedAt(),
-            cycle.getResolvedAt()
+            cycle.getResolvedAt(),
+            cycle.getResolutionNotes()
         );
     }
 
@@ -74,9 +75,10 @@ public class GetReconciliationStatusUseCase {
             override.getGroupId(),
             override.getMemberId(),
             override.getDisbursementAmount(),
-            override.getStatus().name(),
+            override.getApprovedAt(),
             override.getExpiresAt(),
-            override.getApprovedAt()
+            override.getStatus().name(),
+            override.isActive()
         );
     }
 }
