@@ -37,17 +37,7 @@ public final class MarkOverdueUseCase {
                 if (optLoan.isPresent()) {
                     Loan loan = optLoan.get();
                     loan.markOverdue(request.asOf());
-                    return loanRepository.save(loan)
-                        .then(loanRepository.findById(loan.getId()))
-                        .flatMap(updatedOpt -> {
-                            if (updatedOpt.isPresent()) {
-                                return Mono.just(updatedOpt.get());
-                            } else {
-                                String msg = "Loan not found after save";
-                                return Mono.error(new LoanNotFoundException(
-                                    msg));
-                            }
-                        });
+                    return loanRepository.save(loan);
                 } else {
                     String msg = "Loan not found";
                     return Mono.error(new LoanNotFoundException(msg));

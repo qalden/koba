@@ -62,9 +62,7 @@ public class CreateLoanUseCaseTest {
         );
         Loan savedLoan = Loan.createWithTerms(borrowerId, groupId, terms, policy);
 
-        when(loanRepository.save(any(Loan.class))).thenReturn(Mono.empty());
-        when(loanRepository.findById(any(UUID.class)))
-            .thenReturn(Mono.just(Optional.of(savedLoan)));
+        when(loanRepository.save(any(Loan.class))).thenReturn(Mono.just(savedLoan));
 
         StepVerifier.create(createLoanUseCase.execute(request))
             .assertNext(response -> {

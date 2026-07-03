@@ -39,17 +39,7 @@ public final class AccrueInterestUseCase {
                 if (optLoan.isPresent()) {
                     Loan loan = optLoan.get();
                     loan.accrueInterestForCycle(request.cycle());
-                    return loanRepository.save(loan)
-                        .then(loanRepository.findById(loan.getId()))
-                        .flatMap(updatedOpt -> {
-                            if (updatedOpt.isPresent()) {
-                                return Mono.just(updatedOpt.get());
-                            } else {
-                                String msg = "Loan not found after save";
-                                return Mono.error(
-                                    new LoanNotFoundException(msg));
-                            }
-                        });
+                    return loanRepository.save(loan);
                 } else {
                     String msg = "Loan not found";
                     return Mono.error(new LoanNotFoundException(msg));

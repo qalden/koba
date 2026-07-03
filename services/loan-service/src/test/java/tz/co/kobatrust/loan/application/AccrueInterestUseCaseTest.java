@@ -49,8 +49,7 @@ public class AccrueInterestUseCaseTest {
         UUID loanId = loan.getId();
 
         when(loanRepository.findById(loanId)).thenReturn(Mono.just(Optional.of(loan)));
-        when(loanRepository.save(any(Loan.class))).thenReturn(Mono.empty());
-        when(loanRepository.findById(loanId)).thenReturn(Mono.just(Optional.of(loan)));
+        when(loanRepository.save(any(Loan.class))).thenReturn(Mono.just(loan));
 
         StepVerifier.create(accrueInterestUseCase.execute(new AccrueInterestRequest(loanId, 1)))
             .assertNext(response -> {

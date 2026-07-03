@@ -56,15 +56,6 @@ public final class CreateLoanUseCase {
         );
 
         return loanRepository.save(loan)
-            .then(loanRepository.findById(loan.getId()))
-            .flatMap(optLoan -> {
-                if (optLoan.isPresent()) {
-                    return Mono.just(optLoan.get());
-                } else {
-                    String msg = "Loan not found after creation";
-                    return Mono.error(new LoanNotFoundException(msg));
-                }
-            })
             .map(this::toResponse);
     }
 

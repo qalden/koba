@@ -43,17 +43,7 @@ public final class RecordRepaymentUseCase {
                     Loan loan = optLoan.get();
                     Money repaymentAmount = Money.of(request.amount());
                     loan.recordRepayment(repaymentAmount);
-                    return loanRepository.save(loan)
-                        .then(loanRepository.findById(loan.getId()))
-                        .flatMap(updatedOpt -> {
-                            if (updatedOpt.isPresent()) {
-                                return Mono.just(updatedOpt.get());
-                            } else {
-                                String msg = "Loan not found after save";
-                                return Mono.error(
-                                    new LoanNotFoundException(msg));
-                            }
-                        });
+                    return loanRepository.save(loan);
                 } else {
                     String msg = "Loan not found: " + request.id();
                     return Mono.error(new LoanNotFoundException(msg));

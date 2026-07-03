@@ -16,9 +16,9 @@ public interface LoanRepository {
      * Saves a loan.
      *
      * @param loan the loan to save
-     * @return a Mono that completes when the save is done
+     * @return a Mono with the saved loan
      */
-    Mono<Void> save(Loan loan);
+    Mono<Loan> save(Loan loan);
 
     /**
      * Finds a loan by ID.

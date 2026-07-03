@@ -76,7 +76,7 @@ public class RecordRepaymentUseCaseTest {
             "Regular payment"
         );
 
-        when(loanRepository.save(any(Loan.class))).thenReturn(Mono.empty());
+        when(loanRepository.save(any(Loan.class))).thenReturn(Mono.just(loan));
         when(loanRepository.findById(loanId))
             .thenReturn(Mono.just(Optional.of(loan)));
 

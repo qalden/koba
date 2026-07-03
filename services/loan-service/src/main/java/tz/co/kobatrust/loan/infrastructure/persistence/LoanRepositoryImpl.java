@@ -37,15 +37,12 @@ public final class LoanRepositoryImpl implements LoanRepository {
     }
 
     @Override
-    public Mono<Void> save(final Loan loan) {
+    public Mono<Loan> save(final Loan loan) {
         return r2dbcRepository.save(LoanEntity.fromDomain(loan))
-            .then(
-                Mono.fromRunnable(() ->
-                    loan.getDomainEvents()
-                        .forEach(event ->
-                            eventPublisher.publish(event).subscribe()
-                        )
-                )
+            .flatMap(savedEntity ->
+                Flux.fromIterable(loan.getDomainEvents())
+                    .flatMap(eventPublisher::publish)
+                    .then(Mono.just(savedEntity.toDomain()))
             );
     }
 
