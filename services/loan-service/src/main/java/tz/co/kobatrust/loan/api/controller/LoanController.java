@@ -132,15 +132,21 @@ public final class LoanController {
      * Gets all loans for a group.
      *
      * @param groupId the group ID
+     * @param status optional loan status filter
+     * @param borrowerId optional borrower ID filter
      * @return a Flux with the list of loan responses
      */
-    @GetMapping("/group/{groupId}")
+    @GetMapping("/groups/{groupId}/loans")
     @Operation(summary = "List group loans",
         description = "Get all loans for a group")
     @ApiResponse(responseCode = "200",
         description = "Loans list retrieved")
-    public Flux<LoanResponse> listLoans(@PathVariable final UUID groupId) {
-        return listLoansUseCase.execute(new ListLoansRequest(groupId));
+    public Flux<LoanResponse> listLoans(
+            @PathVariable final UUID groupId,
+            @RequestParam(required = false) final String status,
+            @RequestParam(required = false) final UUID borrowerId) {
+        return listLoansUseCase.execute(
+            new ListLoansRequest(groupId, status, borrowerId));
     }
 
     /**
@@ -150,7 +156,7 @@ public final class LoanController {
      * @param cycle the interest cycle
      * @return a Mono with the updated loan response
      */
-    @PostMapping("/{id}/interest/accrue")
+    @PostMapping("/{id}/accrue-interest")
     @Operation(summary = "Accrue interest",
         description = "Add accrued interest for a cycle")
     @ApiResponses(value = {
@@ -174,7 +180,7 @@ public final class LoanController {
      * @param asOf the date to mark as overdue
      * @return a Mono with the updated loan response
      */
-    @PutMapping("/{id}/status/overdue")
+    @PostMapping("/{id}/mark-overdue")
     @Operation(summary = "Mark loan as overdue",
         description = "Transition a loan to overdue status"
             + " and calculate penalties")

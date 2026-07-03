@@ -7,6 +7,7 @@ import tz.co.kobatrust.loan.api.dto.request.ListLoansRequest;
 import tz.co.kobatrust.loan.api.dto.response.LoanResponse;
 import tz.co.kobatrust.loan.domain.aggregate.Loan;
 import tz.co.kobatrust.loan.domain.repository.LoanRepository;
+import tz.co.kobatrust.loan.domain.value.LoanStatus;
 
 @Component
 public final class ListLoansUseCase {
@@ -31,8 +32,36 @@ public final class ListLoansUseCase {
      * @return a Flux with the list of loan responses
      */
     public Flux<LoanResponse> execute(final ListLoansRequest request) {
-        return loanRepository.findByGroupId(request.groupId())
-            .map(this::toResponse);
+        Flux<Loan> loans;
+
+        // Determine which query path to use based on filters
+        if (request.status() != null && request.borrowerId() != null) {
+            // Both filters: status AND borrowerId
+            LoanStatus statusEnum = LoanStatus.fromCode(request.status());
+            loans = loanRepository.findByGroupIdAndStatusAndBorrowerId(
+                request.groupId(),
+                statusEnum,
+                request.borrowerId()
+            );
+        } else if (request.status() != null) {
+            // Status filter only
+            LoanStatus statusEnum = LoanStatus.fromCode(request.status());
+            loans = loanRepository.findByGroupIdAndStatus(
+                request.groupId(),
+                statusEnum
+            );
+        } else if (request.borrowerId() != null) {
+            // BorrowerId filter only
+            loans = loanRepository.findByGroupIdAndBorrowerId(
+                request.groupId(),
+                request.borrowerId()
+            );
+        } else {
+            // No filters: all loans in group
+            loans = loanRepository.findByGroupId(request.groupId());
+        }
+
+        return loans.map(this::toResponse);
     }
 
     /**

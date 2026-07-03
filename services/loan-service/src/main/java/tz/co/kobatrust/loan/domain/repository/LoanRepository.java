@@ -51,5 +51,37 @@ public interface LoanRepository {
      * @return a Flux of loans
      */
     Flux<Loan> findByStatus(LoanStatus status);
+
+    /**
+     * Finds loans by group ID and status.
+     *
+     * @param groupId the group ID
+     * @param status the loan status
+     * @return a Flux of loans
+     */
+    Flux<Loan> findByGroupIdAndStatus(UUID groupId, LoanStatus status);
+
+    /**
+     * Finds loans by group ID and borrower ID.
+     *
+     * @param groupId the group ID
+     * @param borrowerId the borrower ID
+     * @return a Flux of loans
+     */
+    Flux<Loan> findByGroupIdAndBorrowerId(UUID groupId, UUID borrowerId);
+
+    /**
+     * Finds loans by group ID, status, and borrower ID.
+     *
+     * @param groupId the group ID
+     * @param status the loan status
+     * @param borrowerId the borrower ID
+     * @return a Flux of loans
+     */
+    Flux<Loan> findByGroupIdAndStatusAndBorrowerId(
+        UUID groupId,
+        LoanStatus status,
+        UUID borrowerId
+    );
 }
 

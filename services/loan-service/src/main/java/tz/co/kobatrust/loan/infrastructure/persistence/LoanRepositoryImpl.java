@@ -73,4 +73,32 @@ public final class LoanRepositoryImpl implements LoanRepository {
         return r2dbcRepository.findByStatus(status.name())
             .map(LoanEntity::toDomain);
     }
+
+    @Override
+    public Flux<Loan> findByGroupIdAndStatus(
+            final UUID groupId,
+            final LoanStatus status) {
+        return r2dbcRepository.findByGroupIdAndStatus(groupId, status.name())
+            .map(LoanEntity::toDomain);
+    }
+
+    @Override
+    public Flux<Loan> findByGroupIdAndBorrowerId(
+            final UUID groupId,
+            final UUID borrowerId) {
+        return r2dbcRepository.findByGroupIdAndBorrowerId(groupId, borrowerId)
+            .map(LoanEntity::toDomain);
+    }
+
+    @Override
+    public Flux<Loan> findByGroupIdAndStatusAndBorrowerId(
+            final UUID groupId,
+            final LoanStatus status,
+            final UUID borrowerId) {
+        return r2dbcRepository.findByGroupIdAndStatusAndBorrowerId(
+                groupId,
+                status.name(),
+                borrowerId)
+            .map(LoanEntity::toDomain);
+    }
 }
