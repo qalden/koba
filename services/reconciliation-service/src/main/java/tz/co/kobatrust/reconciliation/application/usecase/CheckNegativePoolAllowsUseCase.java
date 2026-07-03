@@ -65,7 +65,7 @@ public class CheckNegativePoolAllowsUseCase {
         ).flatMap(optionalOverride -> {
             if (optionalOverride.isEmpty()) {
                 // Pool remains positive, no override needed
-                return Mono.just(new CheckNegativePoolAllowsResponse(true, false, null));
+                return Mono.just(new CheckNegativePoolAllowsResponse(true, "Pool remains positive"));
             }
 
             // Override is needed: mark it as used and save atomically
@@ -75,8 +75,7 @@ public class CheckNegativePoolAllowsUseCase {
             return overrideRepository.save(override)
                 .then(Mono.just(new CheckNegativePoolAllowsResponse(
                     true,
-                    true,
-                    override.getId()
+                    "Disbursement allowed with active override"
                 )));
         });
     }

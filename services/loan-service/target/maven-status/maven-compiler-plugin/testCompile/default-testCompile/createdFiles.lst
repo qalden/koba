@@ -1,0 +1,13 @@
+tz/co/kobatrust/loan/domain/LoanRepaidEventTest.class
+tz/co/kobatrust/loan/domain/LoanStatusTest.class
+tz/co/kobatrust/loan/domain/LoanRepaymentTest.class
+tz/co/kobatrust/loan/infrastructure/LoanRepositoryIntegrationTest.class
+tz/co/kobatrust/loan/application/RecordRepaymentUseCaseTest.class
+tz/co/kobatrust/loan/domain/LoanSettledEventTest.class
+tz/co/kobatrust/loan/application/CreateLoanUseCaseTest.class
+tz/co/kobatrust/loan/domain/MoneyTest.class
+tz/co/kobatrust/loan/domain/LoanTermsTest.class
+tz/co/kobatrust/loan/domain/LoanTest.class
+tz/co/kobatrust/loan/application/GetLoanUseCaseTest.class
+tz/co/kobatrust/loan/application/AccrueInterestUseCaseTest.class
+tz/co/kobatrust/loan/domain/PenaltyPolicyTest.class
