@@ -9,7 +9,7 @@ spring:
   r2dbc:
     url: r2dbc:postgresql://localhost:5432/kobatrust
     username: kobatrust
-    password: dev_password_123
+    password: ${DB_PASSWORD:dev_password_123}
   flyway:
     locations: classpath:db/migration
     baseline-on-migrate: true
