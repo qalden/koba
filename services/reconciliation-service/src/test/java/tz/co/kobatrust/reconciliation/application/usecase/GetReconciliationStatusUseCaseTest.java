@@ -8,7 +8,6 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -59,7 +58,7 @@ class GetReconciliationStatusUseCaseTest {
 
         when(cycleRepository.findLatestByGroupId(groupId))
             .thenReturn(Mono.just(Optional.of(cycle)));
-        when(overrideRepository.findActiveByGroupIdAndMemberId(groupId, null))
+        when(overrideRepository.findActiveByGroupId(groupId))
             .thenReturn(Flux.just(override));
 
         GetReconciliationStatusRequest request = new GetReconciliationStatusRequest(groupId);
@@ -81,7 +80,7 @@ class GetReconciliationStatusUseCaseTest {
 
         when(cycleRepository.findLatestByGroupId(groupId))
             .thenReturn(Mono.just(Optional.empty()));
-        when(overrideRepository.findActiveByGroupIdAndMemberId(groupId, null))
+        when(overrideRepository.findActiveByGroupId(groupId))
             .thenReturn(Flux.empty());
 
         GetReconciliationStatusRequest request = new GetReconciliationStatusRequest(groupId);
@@ -106,7 +105,7 @@ class GetReconciliationStatusUseCaseTest {
 
         when(cycleRepository.findLatestByGroupId(groupId))
             .thenReturn(Mono.just(Optional.of(cycle)));
-        when(overrideRepository.findActiveByGroupIdAndMemberId(groupId, null))
+        when(overrideRepository.findActiveByGroupId(groupId))
             .thenReturn(Flux.empty());
 
         GetReconciliationStatusRequest request = new GetReconciliationStatusRequest(groupId);
@@ -152,7 +151,7 @@ class GetReconciliationStatusUseCaseTest {
 
         when(cycleRepository.findLatestByGroupId(groupId))
             .thenReturn(Mono.just(Optional.of(cycle)));
-        when(overrideRepository.findActiveByGroupIdAndMemberId(groupId, null))
+        when(overrideRepository.findActiveByGroupId(groupId))
             .thenReturn(Flux.fromIterable(List.of(override1, override2)));
 
         GetReconciliationStatusRequest request = new GetReconciliationStatusRequest(groupId);

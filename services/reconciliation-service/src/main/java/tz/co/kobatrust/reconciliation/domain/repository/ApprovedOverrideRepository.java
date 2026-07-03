@@ -10,4 +10,5 @@ public interface ApprovedOverrideRepository {
     Mono<Void> save(ApprovedOverride override);
     Mono<Optional<ApprovedOverride>> findById(UUID id);
     Flux<ApprovedOverride> findActiveByGroupIdAndMemberId(UUID groupId, UUID memberId);
+    Flux<ApprovedOverride> findActiveByGroupId(UUID groupId);
 }

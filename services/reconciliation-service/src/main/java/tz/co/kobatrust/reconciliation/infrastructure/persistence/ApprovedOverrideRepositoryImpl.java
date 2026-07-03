@@ -43,4 +43,10 @@ public class ApprovedOverrideRepositoryImpl implements ApprovedOverrideRepositor
         return r2dbcRepository.findActiveByGroupIdAndMemberId(groupId, memberId)
             .map(ApprovedOverrideEntity::toDomain);
     }
+
+    @Override
+    public Flux<ApprovedOverride> findActiveByGroupId(UUID groupId) {
+        return r2dbcRepository.findActiveByGroupId(groupId)
+            .map(ApprovedOverrideEntity::toDomain);
+    }
 }

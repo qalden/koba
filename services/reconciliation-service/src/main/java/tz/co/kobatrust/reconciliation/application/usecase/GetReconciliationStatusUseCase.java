@@ -1,7 +1,8 @@
 package tz.co.kobatrust.reconciliation.application.usecase;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
+import java.util.Optional;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 import tz.co.kobatrust.reconciliation.application.dto.request.GetReconciliationStatusRequest;
@@ -13,6 +14,15 @@ import tz.co.kobatrust.reconciliation.domain.aggregate.ReconciliationCycle;
 import tz.co.kobatrust.reconciliation.domain.repository.ApprovedOverrideRepository;
 import tz.co.kobatrust.reconciliation.domain.repository.ReconciliationCycleRepository;
 
+/**
+ * Use case: Retrieve current reconciliation status for a group.
+ *
+ * FLOW:
+ * 1. Fetch latest reconciliation cycle
+ * 2. Fetch all active overrides for the group
+ * 3. Map aggregates to response DTOs
+ * 4. Return comprehensive status
+ */
 @Component
 public class GetReconciliationStatusUseCase {
 
@@ -28,21 +38,21 @@ public class GetReconciliationStatusUseCase {
     }
 
     public Mono<GetReconciliationStatusResponse> execute(GetReconciliationStatusRequest request) {
-        return cycleRepository.findLatestByGroupId(request.groupId())
-            .flatMap(optionalCycle -> {
-                ReconciliationCycleResponse cycleResponse = optionalCycle
-                    .map(this::mapCycleToResponse)
-                    .orElse(null);
-                
-                return overrideRepository.findActiveByGroupIdAndMemberId(request.groupId(), null)
-                    .map(this::mapOverrideToResponse)
-                    .collectList()
-                    .map(overrides -> new GetReconciliationStatusResponse(
-                        request.groupId(),
-                        cycleResponse,
-                        overrides
-                    ));
-            });
+        Mono<Optional<ReconciliationCycleResponse>> cycleResponseMono = cycleRepository
+            .findLatestByGroupId(request.groupId())
+            .map(optionalCycle -> optionalCycle.map(this::mapCycleToResponse));
+
+        Mono<List<ApprovedOverrideResponse>> overridesResponseMono = overrideRepository
+            .findActiveByGroupId(request.groupId())
+            .map(this::mapOverrideToResponse)
+            .collectList();
+
+        return Mono.zip(cycleResponseMono, overridesResponseMono)
+            .map(tuple -> new GetReconciliationStatusResponse(
+                request.groupId(),
+                tuple.getT1().orElse(null),
+                tuple.getT2()
+            ));
     }
 
     private ReconciliationCycleResponse mapCycleToResponse(ReconciliationCycle cycle) {
