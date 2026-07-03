@@ -22,17 +22,18 @@ public final class Money implements Serializable {
     /** Currency. */
     private final String currency;
 
-    // CHECKSTYLE.OFF: HiddenField
     /**
      * Private constructor for Money.
      *
      * @param amount the monetary amount
      * @param currency the currency code
      */
+    // CHECKSTYLE.OFF: HiddenField
     private Money(
         final BigDecimal amount,
         final String currency
     ) {
+        // CHECKSTYLE.ON: HiddenField
         if (amount == null || currency == null) {
             throw new IllegalArgumentException(
                 "Amount and currency cannot be null"
@@ -41,7 +42,6 @@ public final class Money implements Serializable {
         this.amount = amount.setScale(SCALE, RoundingMode.HALF_UP);
         this.currency = currency;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Creates a Money instance with default currency (TZS).

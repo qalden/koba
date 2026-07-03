@@ -76,8 +76,7 @@ public final class Loan {
         final Money totalRepaid,
         final LoanStatus status
     ) {
-        // CHECKSTYLE.ON: HiddenField
-        this.id = id;
+            this.id = id;
         this.borrowerId = borrowerId;
         this.groupId = groupId;
         this.terms = terms;

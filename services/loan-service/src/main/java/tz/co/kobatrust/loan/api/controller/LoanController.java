@@ -59,7 +59,7 @@ public final class LoanController {
      * @param accrueInterestUseCase the accrue interest use case
      * @param markOverdueUseCase the mark overdue use case
      */
-    @SuppressWarnings("checkstyle:HiddenField")
+    // CHECKSTYLE.OFF: HiddenField
     public LoanController(
             final CreateLoanUseCase createLoanUseCase,
             final GetLoanUseCase getLoanUseCase,
@@ -73,6 +73,7 @@ public final class LoanController {
         this.accrueInterestUseCase = accrueInterestUseCase;
         this.markOverdueUseCase = markOverdueUseCase;
     }
+    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Creates a new loan in a group.

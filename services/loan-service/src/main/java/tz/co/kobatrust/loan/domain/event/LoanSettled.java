@@ -24,13 +24,12 @@ public final class LoanSettled extends DomainEvent {
      * @param borrowerId the borrower ID
      * @param settledAt the settlement date
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public LoanSettled(
             final UUID loanId,
             final UUID borrowerId,
             final LocalDate settledAt) {
-        // CHECKSTYLE.ON: HiddenField
-        super(loanId, "Loan");
+            super(loanId, "Loan");
         this.loanId = loanId;
         this.borrowerId = borrowerId;
         this.settledAt = settledAt;

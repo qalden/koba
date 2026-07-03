@@ -14,7 +14,6 @@ public final class PenaltyPolicy {
     /** Percentage of principal. */
     private final BigDecimal percentageOfPrincipal;
 
-    // CHECKSTYLE.OFF: HiddenField
     /**
      * Constructs a new PenaltyPolicy value object.
      *
@@ -22,11 +21,12 @@ public final class PenaltyPolicy {
      * @param percentageOfPrincipal the penalty percentage of principal
      * @throws IllegalArgumentException if percentage is negative
      */
+    @SuppressWarnings("checkstyle:HiddenField")
     public PenaltyPolicy(
         final Money flatFeeAmount,
         final BigDecimal percentageOfPrincipal
     ) {
-        Objects.requireNonNull(
+            Objects.requireNonNull(
             flatFeeAmount,
             "Flat fee amount cannot be null"
         );
@@ -44,7 +44,6 @@ public final class PenaltyPolicy {
         this.flatFeeAmount = flatFeeAmount;
         this.percentageOfPrincipal = percentageOfPrincipal;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Calculates the penalty amount for a given overdue period.

@@ -48,7 +48,6 @@ public final class LoanRepositoryImpl implements LoanRepository {
                 )
             );
     }
-    // CHECKSTYLE.ON: HiddenField
 
     @Override
     public Mono<Optional<Loan>> findById(final UUID id) {

@@ -20,13 +20,11 @@ public final class AccrueInterestUseCase {
      *
      * @param loanRepository the loan repository
      */
-    public AccrueInterestUseCase(
-            // CHECKSTYLE.OFF: HiddenField
-            final LoanRepository loanRepository
-            // CHECKSTYLE.ON: HiddenField
-    ) {
+    // CHECKSTYLE.OFF: HiddenField
+    public AccrueInterestUseCase(final LoanRepository loanRepository) {
         this.loanRepository = loanRepository;
     }
+    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Executes the accrue interest use case.

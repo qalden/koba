@@ -28,14 +28,15 @@ public final class InterestAccrued extends DomainEvent {
      * @param amount the accrued amount
      * @param cycle the interest cycle
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public InterestAccrued(
+            // CHECKSTYLE.OFF: HiddenField
             final UUID loanId,
             final UUID borrowerId,
             final Money amount,
+            // CHECKSTYLE.ON: HiddenField
             final int cycle) {
-        // CHECKSTYLE.ON: HiddenField
-        super(loanId, "Loan");
+            super(loanId, "Loan");
         this.loanId = loanId;
         this.borrowerId = borrowerId;
         this.amount = amount;

@@ -195,11 +195,10 @@ public final class LoanEntity {
      *
      * @param id the loan ID to set
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public void setId(final UUID id) {
         this.id = id;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Returns the borrower's identifier.
@@ -215,11 +214,10 @@ public final class LoanEntity {
      *
      * @param borrowerId the borrower ID to set
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public void setBorrowerId(final UUID borrowerId) {
         this.borrowerId = borrowerId;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Returns the group's identifier.
@@ -235,11 +233,10 @@ public final class LoanEntity {
      *
      * @param groupId the group ID to set
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public void setGroupId(final UUID groupId) {
         this.groupId = groupId;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Returns the principal amount.
@@ -255,11 +252,10 @@ public final class LoanEntity {
      *
      * @param principal the principal amount to set
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public void setPrincipal(final BigDecimal principal) {
         this.principal = principal;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Returns the interest rate percentage.
@@ -275,11 +271,10 @@ public final class LoanEntity {
      *
      * @param interestRatePercent the interest rate percent to set
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public void setInterestRatePercent(final BigDecimal interestRatePercent) {
         this.interestRatePercent = interestRatePercent;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Returns the interest cycle days.
@@ -295,11 +290,10 @@ public final class LoanEntity {
      *
      * @param cycleDays the cycle days to set
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public void setCycleDays(final Integer cycleDays) {
         this.cycleDays = cycleDays;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Returns the disbursement date.
@@ -315,11 +309,10 @@ public final class LoanEntity {
      *
      * @param disbursementDate the disbursement date to set
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public void setDisbursementDate(final LocalDate disbursementDate) {
         this.disbursementDate = disbursementDate;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Returns the loan end date.
@@ -335,11 +328,10 @@ public final class LoanEntity {
      *
      * @param endDate the end date to set
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public void setEndDate(final LocalDate endDate) {
         this.endDate = endDate;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Returns the penalty flat fee.
@@ -355,11 +347,10 @@ public final class LoanEntity {
      *
      * @param penaltyFlatFee the penalty flat fee to set
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public void setPenaltyFlatFee(final BigDecimal penaltyFlatFee) {
         this.penaltyFlatFee = penaltyFlatFee;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Returns the penalty percentage.
@@ -375,11 +366,10 @@ public final class LoanEntity {
      *
      * @param penaltyPercentage the penalty percentage to set
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public void setPenaltyPercentage(final BigDecimal penaltyPercentage) {
         this.penaltyPercentage = penaltyPercentage;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Returns the total interest due.
@@ -395,11 +385,10 @@ public final class LoanEntity {
      *
      * @param totalInterestDue the total interest due to set
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public void setTotalInterestDue(final BigDecimal totalInterestDue) {
         this.totalInterestDue = totalInterestDue;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Returns the total penalties due.
@@ -415,11 +404,10 @@ public final class LoanEntity {
      *
      * @param totalPenaltiesDue the total penalties due to set
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public void setTotalPenaltiesDue(final BigDecimal totalPenaltiesDue) {
         this.totalPenaltiesDue = totalPenaltiesDue;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Returns the total amount repaid.
@@ -435,11 +423,10 @@ public final class LoanEntity {
      *
      * @param totalRepaid the total repaid to set
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public void setTotalRepaid(final BigDecimal totalRepaid) {
         this.totalRepaid = totalRepaid;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Returns the loan status.
@@ -455,7 +442,7 @@ public final class LoanEntity {
      *
      * @param status the status to set
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public void setStatus(final String status) {
         this.status = status;
     }

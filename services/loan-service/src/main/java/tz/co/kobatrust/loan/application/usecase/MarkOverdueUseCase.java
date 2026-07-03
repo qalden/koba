@@ -20,11 +20,8 @@ public final class MarkOverdueUseCase {
      *
      * @param loanRepository the loan repository
      */
-    public MarkOverdueUseCase(
-            // CHECKSTYLE.OFF: HiddenField
-            final LoanRepository loanRepository
-            // CHECKSTYLE.ON: HiddenField
-    ) {
+    @SuppressWarnings("checkstyle:HiddenField")
+    public MarkOverdueUseCase(final LoanRepository loanRepository) {
         this.loanRepository = loanRepository;
     }
 
@@ -58,7 +55,6 @@ public final class MarkOverdueUseCase {
             })
             .map(this::toResponse);
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Converts a Loan aggregate to a LoanResponse DTO.
@@ -83,5 +79,4 @@ public final class MarkOverdueUseCase {
             loan.getDaysOverdue(LocalDate.now())
         );
     }
-    // CHECKSTYLE.ON: HiddenField
 }

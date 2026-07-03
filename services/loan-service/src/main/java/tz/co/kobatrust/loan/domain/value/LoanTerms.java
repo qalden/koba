@@ -25,7 +25,6 @@ public final class LoanTerms {
     /** End date. */
     private final LocalDate endDate;
 
-    // CHECKSTYLE.OFF: HiddenField
     /**
      * Constructs a new LoanTerms value object.
      *
@@ -36,6 +35,7 @@ public final class LoanTerms {
      * @param endDate the loan end date
      * @throws IllegalArgumentException if any parameter is invalid
      */
+    // CHECKSTYLE.OFF: HiddenField
     public LoanTerms(
         final Money principal,
         final BigDecimal interestRatePercent,
@@ -43,6 +43,7 @@ public final class LoanTerms {
         final LocalDate disbursementDate,
         final LocalDate endDate
     ) {
+        // CHECKSTYLE.ON: HiddenField
         Objects.requireNonNull(
             principal,
             "Principal cannot be null"
@@ -84,7 +85,6 @@ public final class LoanTerms {
         this.disbursementDate = disbursementDate;
         this.endDate = endDate;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Gets the loan principal amount.

@@ -24,13 +24,12 @@ public final class LoanRepaid extends DomainEvent {
      * @param borrowerId the borrower ID
      * @param amount the repaid amount
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public LoanRepaid(
             final UUID loanId,
             final UUID borrowerId,
             final Money amount) {
-        // CHECKSTYLE.ON: HiddenField
-        super(loanId, "Loan");
+            super(loanId, "Loan");
         this.loanId = loanId;
         this.borrowerId = borrowerId;
         this.amount = amount;

@@ -33,15 +33,14 @@ public final class LoanStatusChanged extends DomainEvent {
      * @param newStatus the new loan status
      * @param changedAt the change date
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public LoanStatusChanged(
             final UUID loanId,
             final UUID borrowerId,
             final LoanStatus oldStatus,
             final LoanStatus newStatus,
             final LocalDate changedAt) {
-        // CHECKSTYLE.ON: HiddenField
-        super(loanId, "Loan");
+            super(loanId, "Loan");
         this.loanId = loanId;
         this.borrowerId = borrowerId;
         this.oldStatus = oldStatus;

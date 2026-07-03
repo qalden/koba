@@ -28,14 +28,13 @@ public final class LoanCreated extends DomainEvent {
      * @param groupId the group ID
      * @param terms the loan terms
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public LoanCreated(
             final UUID loanId,
             final UUID borrowerId,
             final UUID groupId,
             final LoanTerms terms) {
-        // CHECKSTYLE.ON: HiddenField
-        super(loanId, "Loan");
+            super(loanId, "Loan");
         this.loanId = loanId;
         this.borrowerId = borrowerId;
         this.groupId = groupId;

@@ -39,12 +39,12 @@ import tz.co.kobatrust.reconciliation.application.usecase.SyncExternalBalanceUse
  * 3. Handle errors via exception handlers (advice)
  *
  * Endpoints:
- * - POST /api/reconciliation/sync — SyncExternalBalanceUseCase
- * - POST /api/reconciliation/resolve — ResolveVarianceUseCase
- * - GET /api/reconciliation/variance-block-status — CheckVarianceBlocksUseCase
- * - POST /api/reconciliation/negative-pool-override — ApproveLoanDisbursementWithNegativePoolOverrideUseCase
- * - POST /api/reconciliation/check-negative-pool — CheckNegativePoolAllowsUseCaseWithOverride
- * - GET /api/reconciliation/status — GetReconciliationStatusUseCase
+ * - POST /api/reconciliation/sync
+ * - POST /api/reconciliation/resolve
+ * - GET /api/reconciliation/variance-block-status
+ * - POST /api/reconciliation/negative-pool-override
+ * - POST /api/reconciliation/check-negative-pool
+ * - GET /api/reconciliation/status
  */
 @RestController
 @RequestMapping("/api/reconciliation")
@@ -83,8 +83,8 @@ public final class ReconciliationController {
      * @param getReconciliationStatusUseCase the get reconciliation status
      *                                       use case
      */
+    // CHECKSTYLE.OFF: HiddenField
     public ReconciliationController(
-            // CHECKSTYLE.OFF: HiddenField
             final SyncExternalBalanceUseCase syncExternalBalanceUseCase,
             final ResolveVarianceUseCase resolveVarianceUseCase,
             final CheckVarianceBlocksUseCase checkVarianceBlocksUseCase,
@@ -93,7 +93,6 @@ public final class ReconciliationController {
             final CheckNegativePoolAllowsUseCaseWithOverride
                     checkNegativePoolAllowsUseCase,
             final GetReconciliationStatusUseCase getReconciliationStatusUseCase
-            // CHECKSTYLE.ON: HiddenField
     ) {
         this.syncExternalBalanceUseCase = syncExternalBalanceUseCase;
         this.resolveVarianceUseCase = resolveVarianceUseCase;
@@ -102,6 +101,7 @@ public final class ReconciliationController {
         this.checkNegativePoolAllowsUseCase = checkNegativePoolAllowsUseCase;
         this.getReconciliationStatusUseCase = getReconciliationStatusUseCase;
     }
+    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Sync external balance from M-Koba and compute variance.
@@ -154,13 +154,13 @@ public final class ReconciliationController {
      * @return a Mono with the approve override response
      */
     @PostMapping("/negative-pool-override")
-    // CHECKSTYLE.OFF: LineLength
     public Mono<ResponseEntity<ApproveOverrideResponse>>
             approveLoanDisbursementWithOverride(
+            // CHECKSTYLE.OFF: LineLength
             @RequestBody final ApproveLoanDisbursementWithNegativePoolOverrideRequest
                     request
+            // CHECKSTYLE.ON: LineLength
     ) {
-        // CHECKSTYLE.ON: LineLength
         return approveLoanDisbursementUseCase.execute(request)
             .map(response -> ResponseEntity
                     .status(HttpStatus.CREATED)
@@ -168,7 +168,8 @@ public final class ReconciliationController {
     }
 
     /**
-     * Check if negative pool disbursement is allowed (with override mark-as-used).
+     * Check if negative pool disbursement is allowed (with override
+     * mark-as-used).
      *
      * CRITICAL: This endpoint marks the override as USED if needed.
      *
