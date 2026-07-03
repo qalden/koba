@@ -69,8 +69,12 @@ class ReconciliationServiceAdapterIntegrationTest {
         
         UUID groupId = UUID.randomUUID();
         
-        // Verify that the method returns a Mono that completes
+        // Verify that the method returns a Mono that emits a pool data object and completes
         StepVerifier.create(adapter.getCurrentPoolData(groupId))
+            .assertNext(pool -> {
+                assertThat(pool).isNotNull();
+                assertThat(pool.groupId()).isEqualTo(groupId);
+            })
             .verifyComplete();
     }
 }
