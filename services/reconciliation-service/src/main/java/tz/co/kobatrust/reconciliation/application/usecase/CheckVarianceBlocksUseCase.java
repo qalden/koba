@@ -24,7 +24,7 @@ public class CheckVarianceBlocksUseCase {
 
     public Mono<CheckVarianceBlocksResponse> execute(CheckVarianceBlocksRequest request) {
         return guardrailService.checkVarianceBlocks(request.groupId(), cycleRepository)
-            .then(Mono.just(new CheckVarianceBlocksResponse(true, LocalDateTime.now())))
-            .onErrorResume(e -> Mono.error(e));
+            .then(Mono.just(new CheckVarianceBlocksResponse(false, "Variance is resolved or no unresolved variance exists")))
+            .onErrorResume(e -> Mono.just(new CheckVarianceBlocksResponse(true, e.getMessage())));
     }
 }
