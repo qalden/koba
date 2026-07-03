@@ -37,6 +37,7 @@ public abstract class DomainEvent {
         this.aggregateId = aggregateId;
         this.aggregateType = aggregateType;
     }
+    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Gets the event ID.

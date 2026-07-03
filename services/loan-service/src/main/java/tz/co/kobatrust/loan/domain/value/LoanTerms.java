@@ -85,6 +85,7 @@ public final class LoanTerms {
         this.disbursementDate = disbursementDate;
         this.endDate = endDate;
     }
+    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Gets the loan principal amount.

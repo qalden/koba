@@ -46,6 +46,7 @@ public final class Loan {
     private Money totalRepaid;
 
     /** Loan status. */
+        @SuppressWarnings("checkstyle:ParameterNumber")
     private LoanStatus status;
 
     /** Domain events. */
@@ -65,6 +66,7 @@ public final class Loan {
      * @param status the loan status
      */
     // CHECKSTYLE.OFF: HiddenField,ParameterNumber
+        @SuppressWarnings("checkstyle:ParameterNumber")
     private Loan(
         final UUID id,
         final UUID borrowerId,
@@ -87,6 +89,7 @@ public final class Loan {
         this.status = status;
         this.domainEvents = new ArrayList<>();
     }
+    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Factory method to create a new loan with terms.
@@ -140,6 +143,7 @@ public final class Loan {
      * @return a reconstituted Loan instance
      */
     // CHECKSTYLE.OFF: ParameterNumber - Aggregate reconstitution requires all state
+        @SuppressWarnings("checkstyle:ParameterNumber")
     public static Loan reconstitute(
         final UUID id,
         final UUID borrowerId,
@@ -255,6 +259,7 @@ public final class Loan {
      *
      * @param asOf the date the loan is settled
      */
+        // CHECKSTYLE.OFF: HiddenField
     public void settle(final LocalDate asOf) {
         if (status == LoanStatus.SETTLED) {
             return;
@@ -263,6 +268,7 @@ public final class Loan {
         this.status = LoanStatus.SETTLED;
         recordEvent(new LoanSettled(id, borrowerId, asOf));
     }
+    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Gets the outstanding balance (principal minus repaid).

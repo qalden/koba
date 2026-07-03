@@ -23,12 +23,15 @@ import tz.co.kobatrust.loan.api.dto.request.CreateLoanRequest;
 import tz.co.kobatrust.loan.api.dto.request.GetLoanRequest;
 import tz.co.kobatrust.loan.api.dto.request.ListLoansRequest;
 import tz.co.kobatrust.loan.api.dto.request.MarkOverdueRequest;
+import tz.co.kobatrust.loan.api.dto.request.RecordRepaymentRequest;
 import tz.co.kobatrust.loan.api.dto.response.LoanResponse;
+import tz.co.kobatrust.loan.api.dto.response.RepaymentResponse;
 import tz.co.kobatrust.loan.application.usecase.AccrueInterestUseCase;
 import tz.co.kobatrust.loan.application.usecase.CreateLoanUseCase;
 import tz.co.kobatrust.loan.application.usecase.GetLoanUseCase;
 import tz.co.kobatrust.loan.application.usecase.ListLoansUseCase;
 import tz.co.kobatrust.loan.application.usecase.MarkOverdueUseCase;
+import tz.co.kobatrust.loan.application.usecase.RecordRepaymentUseCase;
 
 @RestController
 @RequestMapping("/api/loans")
@@ -50,6 +53,9 @@ public final class LoanController {
     /** Use case for marking loans overdue. */
     private final MarkOverdueUseCase markOverdueUseCase;
 
+    /** Use case for recording repayments. */
+    private final RecordRepaymentUseCase recordRepaymentUseCase;
+
     /**
      * Constructs a new LoanController with the required use cases.
      *
@@ -58,6 +64,7 @@ public final class LoanController {
      * @param listLoansUseCase the list loans use case
      * @param accrueInterestUseCase the accrue interest use case
      * @param markOverdueUseCase the mark overdue use case
+     * @param recordRepaymentUseCase the record repayment use case
      */
     // CHECKSTYLE.OFF: HiddenField
     public LoanController(
@@ -65,14 +72,17 @@ public final class LoanController {
             final GetLoanUseCase getLoanUseCase,
             final ListLoansUseCase listLoansUseCase,
             final AccrueInterestUseCase accrueInterestUseCase,
-            final MarkOverdueUseCase markOverdueUseCase
+            final MarkOverdueUseCase markOverdueUseCase,
+            final RecordRepaymentUseCase recordRepaymentUseCase
     ) {
         this.createLoanUseCase = createLoanUseCase;
         this.getLoanUseCase = getLoanUseCase;
         this.listLoansUseCase = listLoansUseCase;
         this.accrueInterestUseCase = accrueInterestUseCase;
         this.markOverdueUseCase = markOverdueUseCase;
+        this.recordRepaymentUseCase = recordRepaymentUseCase;
     }
+    // CHECKSTYLE.ON: HiddenField
     // CHECKSTYLE.ON: HiddenField
 
     /**
@@ -180,5 +190,37 @@ public final class LoanController {
         LocalDate date = asOf != null ? asOf : LocalDate.now();
         return markOverdueUseCase.execute(new MarkOverdueRequest(id, date))
             .map(ResponseEntity::ok);
+    }
+
+    /**
+     * Records a repayment on a loan.
+     *
+     * @param id the loan ID
+     * @param request the record repayment request
+     * @return a Mono with the repayment response
+     */
+    @PostMapping("/{id}/repayments")
+    @Operation(summary = "Record loan repayment",
+        description = "Record a member repayment on a loan")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "201",
+            description = "Repayment recorded successfully"),
+        @ApiResponse(responseCode = "400",
+            description = "Invalid request data"),
+        @ApiResponse(responseCode = "404",
+            description = "Loan not found"),
+        @ApiResponse(responseCode = "409",
+            description = "Invalid loan state")
+    })
+    public Mono<ResponseEntity<RepaymentResponse>> recordRepayment(
+            @PathVariable final UUID id,
+            @RequestBody final RecordRepaymentRequest request) {
+        RecordRepaymentRequest requestWithId =
+            new RecordRepaymentRequest(id, request.amount(),
+                request.description());
+        return recordRepaymentUseCase.execute(requestWithId)
+            .map(response -> ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response));
     }
 }

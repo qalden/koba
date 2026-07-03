@@ -25,6 +25,7 @@ public final class AccrueInterestUseCase {
         this.loanRepository = loanRepository;
     }
     // CHECKSTYLE.ON: HiddenField
+    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Executes the accrue interest use case.

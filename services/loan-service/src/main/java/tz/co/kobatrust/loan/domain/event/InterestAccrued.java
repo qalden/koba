@@ -42,6 +42,7 @@ public final class InterestAccrued extends DomainEvent {
         this.amount = amount;
         this.cycle = cycle;
     }
+    // CHECKSTYLE.ON: HiddenField
 
     @Override
     public String getEventType() {

@@ -27,6 +27,7 @@ public enum LoanStatus {
         // CHECKSTYLE.ON: HiddenField
         this.code = code;
     }
+    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Gets the status code.

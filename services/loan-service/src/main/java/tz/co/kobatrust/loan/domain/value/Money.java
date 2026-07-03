@@ -42,6 +42,7 @@ public final class Money implements Serializable {
         this.amount = amount.setScale(SCALE, RoundingMode.HALF_UP);
         this.currency = currency;
     }
+    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Creates a Money instance with default currency (TZS).
