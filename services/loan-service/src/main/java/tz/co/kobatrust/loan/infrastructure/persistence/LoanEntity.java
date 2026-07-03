@@ -16,7 +16,7 @@ import tz.co.kobatrust.loan.domain.value.PenaltyPolicy;
  * JPA entity for storing loan data in the database.
  */
 @Table("loans")
-public class LoanEntity {
+public final class LoanEntity {
 
     /** Loan ID. */
     @Id
@@ -74,23 +74,46 @@ public class LoanEntity {
     @Column("status")
     private String status;
 
-    public LoanEntity() {}
+    /**
+     * No-arg constructor for R2DBC.
+     */
+    public LoanEntity() {
+    }
 
+    /**
+     * All-args constructor for loan entity creation.
+     *
+     * @param id the loan ID
+     * @param borrowerId the borrower ID
+     * @param groupId the group ID
+     * @param principal the principal amount
+     * @param interestRatePercent the interest rate percentage
+     * @param cycleDays the cycle days
+     * @param disbursementDate the disbursement date
+     * @param endDate the end date
+     * @param penaltyFlatFee the penalty flat fee
+     * @param penaltyPercentage the penalty percentage
+     * @param totalInterestDue the total interest due
+     * @param totalPenaltiesDue the total penalties due
+     * @param totalRepaid the total repaid
+     * @param status the loan status
+     */
+    // CHECKSTYLE.OFF: HiddenField
     public LoanEntity(
-        UUID id,
-        UUID borrowerId,
-        UUID groupId,
-        BigDecimal principal,
-        BigDecimal interestRatePercent,
-        Integer cycleDays,
-        LocalDate disbursementDate,
-        LocalDate endDate,
-        BigDecimal penaltyFlatFee,
-        BigDecimal penaltyPercentage,
-        BigDecimal totalInterestDue,
-        BigDecimal totalPenaltiesDue,
-        BigDecimal totalRepaid,
-        String status
+        final UUID id,
+        final UUID borrowerId,
+        final UUID groupId,
+        final BigDecimal principal,
+        final BigDecimal interestRatePercent,
+        final Integer cycleDays,
+        final LocalDate disbursementDate,
+        final LocalDate endDate,
+        final BigDecimal penaltyFlatFee,
+        final BigDecimal penaltyPercentage,
+        final BigDecimal totalInterestDue,
+        final BigDecimal totalPenaltiesDue,
+        final BigDecimal totalRepaid,
+        final String status
     ) {
         this.id = id;
         this.borrowerId = borrowerId;
@@ -107,7 +130,13 @@ public class LoanEntity {
         this.totalRepaid = totalRepaid;
         this.status = status;
     }
+    // CHECKSTYLE.ON: HiddenField
 
+    /**
+     * Converts this entity to a Loan domain aggregate.
+     *
+     * @return the Loan domain aggregate
+     */
     public Loan toDomain() {
         return Loan.reconstitute(
             id,
@@ -128,7 +157,13 @@ public class LoanEntity {
         );
     }
 
-    public static LoanEntity fromDomain(Loan loan) {
+    /**
+     * Creates a LoanEntity from a Loan domain aggregate.
+     *
+     * @param loan the Loan domain aggregate
+     * @return a new LoanEntity
+     */
+    public static LoanEntity fromDomain(final Loan loan) {
         return new LoanEntity(
             loan.getId(),
             loan.getBorrowerId(),
@@ -147,115 +182,257 @@ public class LoanEntity {
         );
     }
 
+    /**
+     * Returns the loan's unique identifier.
+     *
+     * @return the loan ID
+     */
     public UUID getId() {
         return id;
     }
 
-    public void setId(UUID id) {
+    // CHECKSTYLE.OFF: HiddenField
+    /**
+     * Sets the loan's unique identifier.
+     *
+     * @param id the loan ID to set
+     */
+    public void setId(final UUID id) {
         this.id = id;
     }
 
+    /**
+     * Returns the borrower's identifier.
+     *
+     * @return the borrower ID
+     */
     public UUID getBorrowerId() {
         return borrowerId;
     }
 
-    public void setBorrowerId(UUID borrowerId) {
+    /**
+     * Sets the borrower's identifier.
+     *
+     * @param borrowerId the borrower ID to set
+     */
+    public void setBorrowerId(final UUID borrowerId) {
         this.borrowerId = borrowerId;
     }
 
+    /**
+     * Returns the group's identifier.
+     *
+     * @return the group ID
+     */
     public UUID getGroupId() {
         return groupId;
     }
 
-    public void setGroupId(UUID groupId) {
+    /**
+     * Sets the group's identifier.
+     *
+     * @param groupId the group ID to set
+     */
+    public void setGroupId(final UUID groupId) {
         this.groupId = groupId;
     }
 
+    /**
+     * Returns the principal amount.
+     *
+     * @return the principal amount
+     */
     public BigDecimal getPrincipal() {
         return principal;
     }
 
-    public void setPrincipal(BigDecimal principal) {
+    /**
+     * Sets the principal amount.
+     *
+     * @param principal the principal amount to set
+     */
+    public void setPrincipal(final BigDecimal principal) {
         this.principal = principal;
     }
 
+    /**
+     * Returns the interest rate percentage.
+     *
+     * @return the interest rate percent
+     */
     public BigDecimal getInterestRatePercent() {
         return interestRatePercent;
     }
 
-    public void setInterestRatePercent(BigDecimal interestRatePercent) {
+    /**
+     * Sets the interest rate percentage.
+     *
+     * @param interestRatePercent the interest rate percent to set
+     */
+    public void setInterestRatePercent(final BigDecimal interestRatePercent) {
         this.interestRatePercent = interestRatePercent;
     }
 
+    /**
+     * Returns the interest cycle days.
+     *
+     * @return the cycle days
+     */
     public Integer getCycleDays() {
         return cycleDays;
     }
 
-    public void setCycleDays(Integer cycleDays) {
+    /**
+     * Sets the interest cycle days.
+     *
+     * @param cycleDays the cycle days to set
+     */
+    public void setCycleDays(final Integer cycleDays) {
         this.cycleDays = cycleDays;
     }
 
+    /**
+     * Returns the disbursement date.
+     *
+     * @return the disbursement date
+     */
     public LocalDate getDisbursementDate() {
         return disbursementDate;
     }
 
-    public void setDisbursementDate(LocalDate disbursementDate) {
+    /**
+     * Sets the disbursement date.
+     *
+     * @param disbursementDate the disbursement date to set
+     */
+    public void setDisbursementDate(final LocalDate disbursementDate) {
         this.disbursementDate = disbursementDate;
     }
 
+    /**
+     * Returns the loan end date.
+     *
+     * @return the end date
+     */
     public LocalDate getEndDate() {
         return endDate;
     }
 
-    public void setEndDate(LocalDate endDate) {
+    /**
+     * Sets the loan end date.
+     *
+     * @param endDate the end date to set
+     */
+    public void setEndDate(final LocalDate endDate) {
         this.endDate = endDate;
     }
 
+    /**
+     * Returns the penalty flat fee.
+     *
+     * @return the penalty flat fee
+     */
     public BigDecimal getPenaltyFlatFee() {
         return penaltyFlatFee;
     }
 
-    public void setPenaltyFlatFee(BigDecimal penaltyFlatFee) {
+    /**
+     * Sets the penalty flat fee.
+     *
+     * @param penaltyFlatFee the penalty flat fee to set
+     */
+    public void setPenaltyFlatFee(final BigDecimal penaltyFlatFee) {
         this.penaltyFlatFee = penaltyFlatFee;
     }
 
+    /**
+     * Returns the penalty percentage.
+     *
+     * @return the penalty percentage
+     */
     public BigDecimal getPenaltyPercentage() {
         return penaltyPercentage;
     }
 
-    public void setPenaltyPercentage(BigDecimal penaltyPercentage) {
+    /**
+     * Sets the penalty percentage.
+     *
+     * @param penaltyPercentage the penalty percentage to set
+     */
+    public void setPenaltyPercentage(final BigDecimal penaltyPercentage) {
         this.penaltyPercentage = penaltyPercentage;
     }
 
+    /**
+     * Returns the total interest due.
+     *
+     * @return the total interest due
+     */
     public BigDecimal getTotalInterestDue() {
         return totalInterestDue;
     }
 
-    public void setTotalInterestDue(BigDecimal totalInterestDue) {
+    /**
+     * Sets the total interest due.
+     *
+     * @param totalInterestDue the total interest due to set
+     */
+    public void setTotalInterestDue(final BigDecimal totalInterestDue) {
         this.totalInterestDue = totalInterestDue;
     }
 
+    /**
+     * Returns the total penalties due.
+     *
+     * @return the total penalties due
+     */
     public BigDecimal getTotalPenaltiesDue() {
         return totalPenaltiesDue;
     }
 
-    public void setTotalPenaltiesDue(BigDecimal totalPenaltiesDue) {
+    /**
+     * Sets the total penalties due.
+     *
+     * @param totalPenaltiesDue the total penalties due to set
+     */
+    public void setTotalPenaltiesDue(final BigDecimal totalPenaltiesDue) {
         this.totalPenaltiesDue = totalPenaltiesDue;
     }
 
+    /**
+     * Returns the total amount repaid.
+     *
+     * @return the total repaid
+     */
     public BigDecimal getTotalRepaid() {
         return totalRepaid;
     }
 
-    public void setTotalRepaid(BigDecimal totalRepaid) {
+    /**
+     * Sets the total amount repaid.
+     *
+     * @param totalRepaid the total repaid to set
+     */
+    public void setTotalRepaid(final BigDecimal totalRepaid) {
         this.totalRepaid = totalRepaid;
     }
 
+    /**
+     * Returns the loan status.
+     *
+     * @return the status
+     */
     public String getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    /**
+     * Sets the loan status.
+     *
+     * @param status the status to set
+     */
+    public void setStatus(final String status) {
         this.status = status;
     }
+    // CHECKSTYLE.ON: HiddenField
 }

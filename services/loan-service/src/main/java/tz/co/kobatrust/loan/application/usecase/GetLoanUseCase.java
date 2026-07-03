@@ -20,9 +20,11 @@ public final class GetLoanUseCase {
      *
      * @param loanRepository the loan repository
      */
+    // CHECKSTYLE.OFF: HiddenField
     public GetLoanUseCase(final LoanRepository loanRepository) {
         this.loanRepository = loanRepository;
     }
+    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Executes the get loan use case.
@@ -36,11 +38,13 @@ public final class GetLoanUseCase {
                 if (optLoan.isPresent()) {
                     return Mono.just(optLoan.get());
                 } else {
-                    return Mono.error(new LoanNotFoundException("Loan not found: " + request.id()));
+                    String msg = "Loan not found: " + request.id();
+                    return Mono.error(new LoanNotFoundException(msg));
                 }
             })
             .map(this::toResponse);
     }
+    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Converts a Loan aggregate to a LoanResponse DTO.
@@ -65,4 +69,5 @@ public final class GetLoanUseCase {
             loan.getDaysOverdue(LocalDate.now())
         );
     }
+    // CHECKSTYLE.ON: HiddenField
 }

@@ -59,6 +59,7 @@ public final class LoanController {
      * @param accrueInterestUseCase the accrue interest use case
      * @param markOverdueUseCase the mark overdue use case
      */
+    // CHECKSTYLE.OFF: HiddenField
     public LoanController(
             final CreateLoanUseCase createLoanUseCase,
             final GetLoanUseCase getLoanUseCase,
@@ -71,6 +72,7 @@ public final class LoanController {
         this.accrueInterestUseCase = accrueInterestUseCase;
         this.markOverdueUseCase = markOverdueUseCase;
     }
+    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Creates a new loan in a group.
@@ -79,10 +81,13 @@ public final class LoanController {
      * @return a Mono with the created loan response
      */
     @PostMapping
-    @Operation(summary = "Create a new loan", description = "Create a new loan in a group")
+    @Operation(summary = "Create a new loan",
+        description = "Create a new loan in a group")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "201", description = "Loan created successfully"),
-        @ApiResponse(responseCode = "400", description = "Invalid request data")
+        @ApiResponse(responseCode = "201",
+            description = "Loan created successfully"),
+        @ApiResponse(responseCode = "400",
+            description = "Invalid request data")
     })
     public Mono<ResponseEntity<LoanResponse>> createLoan(
             @RequestBody final CreateLoanRequest request) {
@@ -97,10 +102,12 @@ public final class LoanController {
      * @return a Mono with the loan response
      */
     @GetMapping("/{id}")
-    @Operation(summary = "Get loan by ID", description = "Retrieve a loan's details by ID")
+    @Operation(summary = "Get loan by ID",
+        description = "Retrieve a loan's details by ID")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Loan found"),
-        @ApiResponse(responseCode = "404", description = "Loan not found")
+        @ApiResponse(responseCode = "404",
+            description = "Loan not found")
     })
     public Mono<ResponseEntity<LoanResponse>> getLoan(
             @PathVariable final UUID id) {
@@ -115,8 +122,10 @@ public final class LoanController {
      * @return a Flux with the list of loan responses
      */
     @GetMapping("/group/{groupId}")
-    @Operation(summary = "List group loans", description = "Get all loans for a group")
-    @ApiResponse(responseCode = "200", description = "Loans list retrieved")
+    @Operation(summary = "List group loans",
+        description = "Get all loans for a group")
+    @ApiResponse(responseCode = "200",
+        description = "Loans list retrieved")
     public Flux<LoanResponse> listLoans(@PathVariable final UUID groupId) {
         return listLoansUseCase.execute(new ListLoansRequest(groupId));
     }
@@ -129,10 +138,13 @@ public final class LoanController {
      * @return a Mono with the updated loan response
      */
     @PostMapping("/{id}/interest/accrue")
-    @Operation(summary = "Accrue interest", description = "Add accrued interest for a cycle")
+    @Operation(summary = "Accrue interest",
+        description = "Add accrued interest for a cycle")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Interest accrued successfully"),
-        @ApiResponse(responseCode = "404", description = "Loan not found")
+        @ApiResponse(responseCode = "200",
+            description = "Interest accrued successfully"),
+        @ApiResponse(responseCode = "404",
+            description = "Loan not found")
     })
     public Mono<ResponseEntity<LoanResponse>> accrueInterest(
             @PathVariable final UUID id,
@@ -149,12 +161,14 @@ public final class LoanController {
      * @return a Mono with the updated loan response
      */
     @PutMapping("/{id}/status/overdue")
-    @Operation(
-            summary = "Mark loan as overdue",
-            description = "Transition a loan to overdue status and calculate penalties")
+    @Operation(summary = "Mark loan as overdue",
+        description = "Transition a loan to overdue status"
+            + " and calculate penalties")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Loan marked overdue successfully"),
-        @ApiResponse(responseCode = "404", description = "Loan not found")
+        @ApiResponse(responseCode = "200",
+            description = "Loan marked overdue successfully"),
+        @ApiResponse(responseCode = "404",
+            description = "Loan not found")
     })
     public Mono<ResponseEntity<LoanResponse>> markOverdue(
             @PathVariable final UUID id,

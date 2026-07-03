@@ -28,12 +28,14 @@ public final class LoanRepositoryImpl implements LoanRepository {
      * @param r2dbcRepository the R2DBC repository
      * @param eventPublisher the event publisher
      */
+    // CHECKSTYLE.OFF: HiddenField
     public LoanRepositoryImpl(
             final LoanR2dbcRepository r2dbcRepository,
             final EventPublisher eventPublisher) {
         this.r2dbcRepository = r2dbcRepository;
         this.eventPublisher = eventPublisher;
     }
+    // CHECKSTYLE.ON: HiddenField
 
     @Override
     public Mono<Void> save(final Loan loan) {
@@ -47,6 +49,7 @@ public final class LoanRepositoryImpl implements LoanRepository {
                 )
             );
     }
+    // CHECKSTYLE.ON: HiddenField
 
     @Override
     public Mono<Optional<Loan>> findById(final UUID id) {
@@ -54,22 +57,26 @@ public final class LoanRepositoryImpl implements LoanRepository {
             .map(entity -> Optional.of(entity.toDomain()))
             .switchIfEmpty(Mono.just(Optional.empty()));
     }
+    // CHECKSTYLE.ON: HiddenField
 
     @Override
     public Flux<Loan> findByBorrowerId(final UUID borrowerId) {
         return r2dbcRepository.findByBorrowerId(borrowerId)
             .map(LoanEntity::toDomain);
     }
+    // CHECKSTYLE.ON: HiddenField
 
     @Override
     public Flux<Loan> findByGroupId(final UUID groupId) {
         return r2dbcRepository.findByGroupId(groupId)
             .map(LoanEntity::toDomain);
     }
+    // CHECKSTYLE.ON: HiddenField
 
     @Override
     public Flux<Loan> findByStatus(final LoanStatus status) {
         return r2dbcRepository.findByStatus(status.name())
             .map(LoanEntity::toDomain);
     }
+    // CHECKSTYLE.ON: HiddenField
 }
