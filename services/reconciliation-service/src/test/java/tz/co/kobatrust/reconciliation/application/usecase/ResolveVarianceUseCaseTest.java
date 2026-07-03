@@ -54,8 +54,6 @@ class ResolveVarianceUseCaseTest {
             .assertNext(response -> {
                 assertNotNull(response);
                 assertEquals(groupId, response.groupId());
-                assertEquals("RESOLVED", response.status());
-                assertNotNull(response.resolvedAt());
             })
             .verifyComplete();
 

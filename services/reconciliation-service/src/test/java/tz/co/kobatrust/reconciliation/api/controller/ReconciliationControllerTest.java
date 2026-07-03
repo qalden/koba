@@ -91,9 +91,7 @@ class ReconciliationControllerTest {
         UUID groupId = UUID.randomUUID();
 
         ResolveVarianceResponse response = new ResolveVarianceResponse(
-            groupId,
-            "RESOLVED",
-            LocalDateTime.now()
+            groupId
         );
 
         when(resolveVarianceUseCase.execute(any()))
@@ -114,7 +112,7 @@ class ReconciliationControllerTest {
 
         CheckVarianceBlocksResponse response = new CheckVarianceBlocksResponse(
             false,
-            LocalDateTime.now()
+            "Variance is resolved"
         );
 
         when(checkVarianceBlocksUseCase.execute(any()))
@@ -136,7 +134,10 @@ class ReconciliationControllerTest {
 
         ApproveOverrideResponse response = new ApproveOverrideResponse(
             overrideId,
-            "ACTIVE",
+            groupId,
+            memberId,
+            BigDecimal.valueOf(50_000),
+            LocalDateTime.now(),
             LocalDateTime.now().plusDays(1)
         );
 
@@ -167,8 +168,7 @@ class ReconciliationControllerTest {
 
         CheckNegativePoolAllowsResponse response = new CheckNegativePoolAllowsResponse(
             true,
-            false,
-            null
+            "Pool remains positive"
         );
 
         when(checkNegativePoolAllowsUseCase.execute(any()))
@@ -188,9 +188,9 @@ class ReconciliationControllerTest {
         UUID groupId = UUID.randomUUID();
 
         GetReconciliationStatusResponse response = new GetReconciliationStatusResponse(
-            groupId,
             null,
-            new ArrayList<>()
+            new ArrayList<>(),
+            false
         );
 
         when(getReconciliationStatusUseCase.execute(any()))

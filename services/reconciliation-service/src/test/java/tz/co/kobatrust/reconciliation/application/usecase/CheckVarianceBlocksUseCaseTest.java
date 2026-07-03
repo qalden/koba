@@ -50,7 +50,7 @@ class CheckVarianceBlocksUseCaseTest {
 
         StepVerifier.create(useCase.execute(request))
             .assertNext(response -> {
-                assertTrue(response.allowed());
+                assertFalse(response.isBlocked());
             })
             .verifyComplete();
     }
@@ -86,13 +86,13 @@ class CheckVarianceBlocksUseCaseTest {
 
         StepVerifier.create(useCase.execute(request))
             .assertNext(response -> {
-                assertTrue(response.allowed());
+                assertFalse(response.isBlocked());
             })
             .verifyComplete();
     }
 
     @Test
-    void testCheckVarianceBlocksResponseHasTimestamp() {
+    void testCheckVarianceBlocksResponseHasReason() {
         UUID groupId = UUID.randomUUID();
 
         ReconciliationCycle cycle = ReconciliationCycle.syncFromExternal(
@@ -108,8 +108,8 @@ class CheckVarianceBlocksUseCaseTest {
 
         StepVerifier.create(useCase.execute(request))
             .assertNext(response -> {
-                assertTrue(response.allowed());
-                assertNotNull(response.checkedAt());
+                assertFalse(response.isBlocked());
+                assertNotNull(response.reason());
             })
             .verifyComplete();
     }

@@ -1,6 +1,7 @@
 package tz.co.kobatrust.reconciliation.application.usecase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -66,10 +67,10 @@ class GetReconciliationStatusUseCaseTest {
         StepVerifier.create(useCase.execute(request))
             .assertNext(response -> {
                 assertNotNull(response);
-                assertEquals(groupId, response.groupId());
                 assertNotNull(response.latestCycle());
                 assertEquals("PENDING", response.latestCycle().status());
                 assertNotNull(response.activeOverrides());
+                assertFalse(response.isOperationBlocked());
             })
             .verifyComplete();
     }
@@ -88,7 +89,7 @@ class GetReconciliationStatusUseCaseTest {
         StepVerifier.create(useCase.execute(request))
             .assertNext(response -> {
                 assertNotNull(response);
-                assertEquals(groupId, response.groupId());
+                assertFalse(response.isOperationBlocked());
             })
             .verifyComplete();
     }
