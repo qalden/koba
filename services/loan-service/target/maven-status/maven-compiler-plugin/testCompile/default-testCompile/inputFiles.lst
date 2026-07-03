@@ -1,7 +1,0 @@
-/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/loan-service/src/test/java/tz/co/kobatrust/loan/domain/LoanTest.java
-/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/loan-service/src/test/java/tz/co/kobatrust/loan/infrastructure/LoanRepositoryIntegrationTest.java
-/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/loan-service/src/test/java/tz/co/kobatrust/loan/domain/LoanTermsTest.java
-/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/loan-service/src/test/java/tz/co/kobatrust/loan/application/AccrueInterestUseCaseTest.java
-/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/loan-service/src/test/java/tz/co/kobatrust/loan/application/GetLoanUseCaseTest.java
-/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/loan-service/src/test/java/tz/co/kobatrust/loan/application/CreateLoanUseCaseTest.java
-/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/loan-service/src/test/java/tz/co/kobatrust/loan/domain/MoneyTest.java

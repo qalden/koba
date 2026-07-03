@@ -38,6 +38,7 @@ tz/co/kobatrust/reconciliation/infrastructure/persistence/ApprovedOverrideR2dbcR
 tz/co/kobatrust/reconciliation/domain/event/NegativePoolOverrideApproved.class
 tz/co/kobatrust/reconciliation/domain/value/ReconciliationStatus.class
 tz/co/kobatrust/reconciliation/api/controller/ReconciliationController.class
+tz/co/kobatrust/reconciliation/ReconciliationServiceApplication.class
 tz/co/kobatrust/reconciliation/infrastructure/messaging/EventPublisher.class
 tz/co/kobatrust/reconciliation/infrastructure/persistence/ApprovedOverrideEntity.class
 tz/co/kobatrust/reconciliation/api/advice/ReconciliationExceptionHandler$ErrorResponse.class

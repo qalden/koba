@@ -1,37 +1,28 @@
 CREATE SCHEMA IF NOT EXISTS ledger;
 
+-- Transactions table: Core transaction journal (single source of truth)
 CREATE TABLE ledger.transactions (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id UUID PRIMARY KEY,
     group_id UUID NOT NULL,
     member_id UUID NOT NULL,
-    transaction_type VARCHAR(50) NOT NULL,
     amount DECIMAL(15, 2) NOT NULL,
-    reference_loan_id UUID,
-    status VARCHAR(50) NOT NULL DEFAULT 'POSTED',
-    posted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    posted_by UUID,
-    notes VARCHAR(500),
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    type VARCHAR(50) NOT NULL,
+    status VARCHAR(50) NOT NULL,
+    recorded_date DATE NOT NULL,
     CONSTRAINT transactions_positive_amount CHECK (amount > 0),
-    CONSTRAINT valid_transaction_type CHECK (transaction_type IN ('CONTRIBUTION', 'LOAN_DISBURSEMENT', 'REPAYMENT', 'INTEREST_ACCRUAL', 'PENALTY_ACCRUAL', 'RECONCILIATION_ADJ')),
-    CONSTRAINT valid_status CHECK (status IN ('PENDING', 'POSTED', 'REVERSED'))
+    CONSTRAINT valid_type CHECK (type IN (
+        'CONTRIBUTION',
+        'LOAN_DISBURSEMENT',
+        'LOAN_REPAYMENT',
+        'INTEREST_ACCRUAL',
+        'PENALTY_ASSESSMENT'
+    )),
+    CONSTRAINT valid_status CHECK (status IN ('RECORDED', 'SETTLED', 'REVERSED'))
 );
 
+-- Indexes for efficient queries by group, member, and date range
 CREATE INDEX idx_transactions_group_id ON ledger.transactions(group_id);
 CREATE INDEX idx_transactions_member_id ON ledger.transactions(member_id);
-CREATE INDEX idx_transactions_posted_at ON ledger.transactions(posted_at);
-
-CREATE TABLE ledger.running_balance (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    group_id UUID NOT NULL UNIQUE,
-    as_of_date DATE NOT NULL,
-    pool_balance DECIMAL(15, 2) NOT NULL DEFAULT 0,
-    total_contributions DECIMAL(15, 2) NOT NULL DEFAULT 0,
-    total_loans_disbursed DECIMAL(15, 2) NOT NULL DEFAULT 0,
-    total_repayments DECIMAL(15, 2) NOT NULL DEFAULT 0,
-    total_interest_accrued DECIMAL(15, 2) NOT NULL DEFAULT 0,
-    total_penalties_accrued DECIMAL(15, 2) NOT NULL DEFAULT 0,
-    computed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE INDEX idx_running_balance_group_id ON ledger.running_balance(group_id);
+CREATE INDEX idx_transactions_group_member ON ledger.transactions(group_id, member_id);
+CREATE INDEX idx_transactions_recorded_date ON ledger.transactions(recorded_date);
+CREATE INDEX idx_transactions_type ON ledger.transactions(type);

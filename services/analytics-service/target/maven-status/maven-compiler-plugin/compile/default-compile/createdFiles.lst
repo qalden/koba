@@ -13,6 +13,7 @@ tz/co/kobatrust/analytics/api/dto/request/GetArrearsRequest.class
 tz/co/kobatrust/analytics/domain/value/Arrears.class
 tz/co/kobatrust/analytics/infrastructure/external/IdentityServiceAdapter$GroupDataDto.class
 tz/co/kobatrust/analytics/infrastructure/external/IdentityServiceAdapter$MemberDataDto.class
+tz/co/kobatrust/analytics/infrastructure/persistence/CSVExporter.class
 tz/co/kobatrust/analytics/api/dto/response/ArrearsResponse.class
 tz/co/kobatrust/analytics/domain/service/ShareOutProjectionService$ProjectionBuilder.class
 tz/co/kobatrust/analytics/infrastructure/external/ReconciliationServiceAdapter$PoolDataDto.class
@@ -40,6 +41,7 @@ tz/co/kobatrust/analytics/infrastructure/external/LoanServiceAdapter.class
 tz/co/kobatrust/analytics/api/controller/AnalyticsController.class
 tz/co/kobatrust/analytics/domain/service/ArrearsService.class
 tz/co/kobatrust/analytics/infrastructure/external/IdentityServiceAdapter.class
+tz/co/kobatrust/analytics/AnalyticsServiceApplication.class
 tz/co/kobatrust/analytics/api/dto/response/AttributionResponse.class
 tz/co/kobatrust/analytics/api/dto/request/GetShareOutProjectionRequest.class
 tz/co/kobatrust/analytics/application/port/LoanServicePort$LoanData.class

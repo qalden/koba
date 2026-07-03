@@ -50,7 +50,8 @@ public final class MarkOverdueUseCase {
                             }
                         });
                 } else {
-                    return Mono.error(new LoanNotFoundException("Loan not found"));
+                    String msg = "Loan not found";
+                    return Mono.error(new LoanNotFoundException(msg));
                 }
             })
             .map(this::toResponse);

@@ -48,4 +48,34 @@ public class MoneyTest {
 
         assertThrows(IllegalArgumentException.class, () -> tzsMoney.add(usdMoney));
     }
+
+    @Test
+    public void moneyIsPositiveDetectsPositiveAmount() {
+        Money positiveMoney = Money.of(BigDecimal.valueOf(100));
+        assertTrue(positiveMoney.isPositive());
+    }
+
+    @Test
+    public void moneyIsZeroDetectsZeroAmount() {
+        Money zeroMoney = Money.of(BigDecimal.ZERO);
+        assertTrue(zeroMoney.isZero());
+    }
+
+    @Test
+    public void moneyThrowsExceptionWhenSubtractingDifferentCurrencies() {
+        Money tzsMoney = Money.of(BigDecimal.valueOf(100), "TZS");
+        Money usdMoney = Money.of(BigDecimal.valueOf(50), "USD");
+
+        assertThrows(IllegalArgumentException.class, () -> tzsMoney.subtract(usdMoney));
+    }
+
+    @Test
+    public void moneyEqualsWorksCorrectly() {
+        Money money1 = Money.of(BigDecimal.valueOf(100), "TZS");
+        Money money2 = Money.of(BigDecimal.valueOf(100), "TZS");
+        Money money3 = Money.of(BigDecimal.valueOf(50), "TZS");
+
+        assertEquals(money1, money2);
+        assertNotEquals(money1, money3);
+    }
 }

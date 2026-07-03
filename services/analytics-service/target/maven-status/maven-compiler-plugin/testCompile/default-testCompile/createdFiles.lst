@@ -14,6 +14,7 @@ tz/co/kobatrust/analytics/domain/service/AttributionServiceTest.class
 tz/co/kobatrust/analytics/domain/LoanFunnelTest.class
 tz/co/kobatrust/analytics/application/usecase/GetArrearsUseCaseTest.class
 tz/co/kobatrust/analytics/infrastructure/external/LoanServiceAdapterIntegrationTest.class
+tz/co/kobatrust/analytics/api/controller/AnalyticsControllerE2ETest.class
 tz/co/kobatrust/analytics/domain/ShareOutProjectionTest.class
 tz/co/kobatrust/analytics/application/usecase/GetAttributionUseCaseTest.class
 tz/co/kobatrust/analytics/domain/ArrearsTest.class

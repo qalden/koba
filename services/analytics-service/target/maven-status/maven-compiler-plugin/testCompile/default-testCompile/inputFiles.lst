@@ -8,6 +8,7 @@
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/domain/LoanFunnelTest.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/application/usecase/GetAttributionUseCaseTest.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/domain/service/LoanFunnelServiceTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/api/controller/AnalyticsControllerE2ETest.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/application/usecase/GetShareOutProjectionUseCaseTest.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/domain/service/ReportExportServiceTest.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/test/java/tz/co/kobatrust/analytics/application/usecase/GetLoanFunnelUseCaseTest.java

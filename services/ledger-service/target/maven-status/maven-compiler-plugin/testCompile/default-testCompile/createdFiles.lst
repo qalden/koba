@@ -1,7 +1,14 @@
+tz/co/kobatrust/ledger/domain/TransactionRecordedTest.class
 tz/co/kobatrust/ledger/domain/TransactionTest.class
 tz/co/kobatrust/ledger/application/usecase/RecordTransactionUseCaseTest.class
 tz/co/kobatrust/ledger/application/usecase/ListTransactionsUseCaseTest.class
 tz/co/kobatrust/ledger/application/usecase/GetBalanceUseCaseTest.class
-tz/co/kobatrust/ledger/domain/MoneyTest.class
 tz/co/kobatrust/ledger/infrastructure/TransactionRepositoryIntegrationTest.class
+tz/co/kobatrust/ledger/domain/TransactionStatusTest.class
+tz/co/kobatrust/ledger/application/usecase/RecordRepaymentUseCaseTest.class
+tz/co/kobatrust/ledger/api/controller/LedgerControllerTest.class
+tz/co/kobatrust/ledger/domain/TransactionTypeTest.class
+tz/co/kobatrust/ledger/domain/MoneyTest.class
+tz/co/kobatrust/ledger/domain/TransactionReversedTest.class
 tz/co/kobatrust/ledger/domain/BalanceComputationServiceTest.class
+tz/co/kobatrust/ledger/domain/TransactionSettledTest.class

@@ -92,7 +92,9 @@ public final class LoanController {
     public Mono<ResponseEntity<LoanResponse>> createLoan(
             @RequestBody final CreateLoanRequest request) {
         return createLoanUseCase.execute(request)
-            .map(response -> ResponseEntity.status(HttpStatus.CREATED).body(response));
+            .map(response -> ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response));
     }
 
     /**
@@ -149,7 +151,8 @@ public final class LoanController {
     public Mono<ResponseEntity<LoanResponse>> accrueInterest(
             @PathVariable final UUID id,
             @RequestParam final int cycle) {
-        return accrueInterestUseCase.execute(new AccrueInterestRequest(id, cycle))
+        return accrueInterestUseCase
+            .execute(new AccrueInterestRequest(id, cycle))
             .map(ResponseEntity::ok);
     }
 

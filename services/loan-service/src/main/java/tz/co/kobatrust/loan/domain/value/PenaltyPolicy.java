@@ -14,48 +14,103 @@ public final class PenaltyPolicy {
     /** Percentage of principal. */
     private final BigDecimal percentageOfPrincipal;
 
-    public PenaltyPolicy(Money flatFeeAmount, BigDecimal percentageOfPrincipal) {
-        Objects.requireNonNull(flatFeeAmount, "Flat fee amount cannot be null");
-        Objects.requireNonNull(percentageOfPrincipal, "Percentage cannot be null");
+    /**
+     * Constructs a new PenaltyPolicy value object.
+     *
+     * @param flatFeeAmount the flat fee amount
+     * @param percentageOfPrincipal the penalty percentage of principal
+     * @throws IllegalArgumentException if percentage is negative
+     */
+    // CHECKSTYLE.OFF: HiddenField
+    public PenaltyPolicy(
+        final Money flatFeeAmount,
+        final BigDecimal percentageOfPrincipal
+    ) {
+        // CHECKSTYLE.ON: HiddenField
+        Objects.requireNonNull(
+            flatFeeAmount,
+            "Flat fee amount cannot be null"
+        );
+        Objects.requireNonNull(
+            percentageOfPrincipal,
+            "Percentage cannot be null"
+        );
 
         if (percentageOfPrincipal.signum() < 0) {
-            throw new IllegalArgumentException("Percentage cannot be negative");
+            throw new IllegalArgumentException(
+                "Percentage cannot be negative"
+            );
         }
 
         this.flatFeeAmount = flatFeeAmount;
         this.percentageOfPrincipal = percentageOfPrincipal;
     }
 
-    public Money calculatePenalty(Money principal, int daysOverdue, int cycleDays) {
+    /**
+     * Calculates the penalty amount for a given overdue period.
+     *
+     * @param principal the loan principal amount
+     * @param daysOverdue the number of days overdue
+     * @param cycleDays the cycle length in days
+     * @return the calculated penalty amount
+     */
+    public Money calculatePenalty(
+        final Money principal,
+        final int daysOverdue,
+        final int cycleDays
+    ) {
         if (daysOverdue <= 0) {
             return Money.of(BigDecimal.ZERO);
         }
 
-        int cyclesOverdue = Math.max(1, (daysOverdue + cycleDays - 1) / cycleDays);
+        final int minCycles = 1;
+        int cyclesOverdue = Math.max(
+            minCycles,
+            (daysOverdue + cycleDays - 1) / cycleDays
+        );
 
         Money percentagePenalty = principal.multiply(
             percentageOfPrincipal.divide(BigDecimal.valueOf(100))
         );
         Money totalPerCycle = flatFeeAmount.add(percentagePenalty);
 
-        return totalPerCycle.multiply(BigDecimal.valueOf(cyclesOverdue));
+        return totalPerCycle.multiply(
+            BigDecimal.valueOf(cyclesOverdue)
+        );
     }
 
+    /**
+     * Gets the flat fee amount.
+     *
+     * @return the flat fee amount
+     */
     public Money getFlatFeeAmount() {
         return flatFeeAmount;
     }
 
+    /**
+     * Gets the penalty percentage of principal.
+     *
+     * @return the percentage of principal
+     */
     public BigDecimal getPercentageOfPrincipal() {
         return percentageOfPrincipal;
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+    public boolean equals(final Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         PenaltyPolicy that = (PenaltyPolicy) o;
-        return Objects.equals(flatFeeAmount, that.flatFeeAmount) &&
-            Objects.equals(percentageOfPrincipal, that.percentageOfPrincipal);
+        return Objects.equals(flatFeeAmount, that.flatFeeAmount)
+            && Objects.equals(
+                percentageOfPrincipal,
+                that.percentageOfPrincipal
+            );
     }
 
     @Override
@@ -65,9 +120,9 @@ public final class PenaltyPolicy {
 
     @Override
     public String toString() {
-        return "PenaltyPolicy{" +
-            "flatFeeAmount=" + flatFeeAmount +
-            ", percentageOfPrincipal=" + percentageOfPrincipal +
-            '}';
+        return "PenaltyPolicy{"
+            + "flatFeeAmount=" + flatFeeAmount
+            + ", percentageOfPrincipal=" + percentageOfPrincipal
+            + '}';
     }
 }

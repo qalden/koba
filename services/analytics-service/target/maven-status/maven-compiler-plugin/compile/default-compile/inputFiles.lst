@@ -9,6 +9,7 @@
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/main/java/tz/co/kobatrust/analytics/infrastructure/config/AnalyticsServiceConfiguration.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/main/java/tz/co/kobatrust/analytics/domain/service/AttributionService.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/main/java/tz/co/kobatrust/analytics/application/usecase/GetShareOutProjectionUseCase.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/main/java/tz/co/kobatrust/analytics/infrastructure/persistence/CSVExporter.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/main/java/tz/co/kobatrust/analytics/domain/value/Money.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/main/java/tz/co/kobatrust/analytics/domain/service/ShareOutProjectionService.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/main/java/tz/co/kobatrust/analytics/domain/value/ShareOutProjection.java
@@ -32,4 +33,5 @@
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/main/java/tz/co/kobatrust/analytics/application/usecase/GetLoanFunnelUseCase.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/main/java/tz/co/kobatrust/analytics/api/dto/request/GetArrearsRequest.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/main/java/tz/co/kobatrust/analytics/domain/value/Arrears.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/main/java/tz/co/kobatrust/analytics/AnalyticsServiceApplication.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/analytics-service/src/main/java/tz/co/kobatrust/analytics/domain/value/LoanFunnel.java

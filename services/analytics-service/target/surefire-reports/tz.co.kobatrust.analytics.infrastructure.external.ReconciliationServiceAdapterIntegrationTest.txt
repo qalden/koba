@@ -1,9 +1,9 @@
 -------------------------------------------------------------------------------
 Test set: tz.co.kobatrust.analytics.infrastructure.external.ReconciliationServiceAdapterIntegrationTest
 -------------------------------------------------------------------------------
-Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.015 s <<< FAILURE! -- in tz.co.kobatrust.analytics.infrastructure.external.ReconciliationServiceAdapterIntegrationTest
-tz.co.kobatrust.analytics.infrastructure.external.ReconciliationServiceAdapterIntegrationTest.getCurrentPoolData_returns_mono -- Time elapsed: 0.010 s <<< FAILURE!
-java.lang.AssertionError: expectation "expectComplete" failed (expected: onComplete(); actual: onNext(PoolData[groupId=d3986799-2408-4d23-96ef-4e461df86157, bookBalance=0, externalBalance=0, status=UNKNOWN]))
+Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.010 s <<< FAILURE! -- in tz.co.kobatrust.analytics.infrastructure.external.ReconciliationServiceAdapterIntegrationTest
+tz.co.kobatrust.analytics.infrastructure.external.ReconciliationServiceAdapterIntegrationTest.getCurrentPoolData_returns_mono -- Time elapsed: 0.006 s <<< FAILURE!
+java.lang.AssertionError: expectation "expectComplete" failed (expected: onComplete(); actual: onNext(PoolData[groupId=47edd9d2-7fa5-4074-9156-a79598cb62a3, bookBalance=0, externalBalance=0, status=UNKNOWN]))
 	at reactor.test.MessageFormatter.assertionError(MessageFormatter.java:115)
 	at reactor.test.MessageFormatter.failPrefix(MessageFormatter.java:104)
 	at reactor.test.MessageFormatter.fail(MessageFormatter.java:73)

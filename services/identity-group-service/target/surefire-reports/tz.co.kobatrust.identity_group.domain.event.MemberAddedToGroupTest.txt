@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: tz.co.kobatrust.identity_group.domain.event.MemberAddedToGroupTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in tz.co.kobatrust.identity_group.domain.event.MemberAddedToGroupTest

@@ -1,7 +1,0 @@
-tz/co/kobatrust/loan/application/CreateLoanUseCaseTest.class
-tz/co/kobatrust/loan/domain/MoneyTest.class
-tz/co/kobatrust/loan/domain/LoanTermsTest.class
-tz/co/kobatrust/loan/domain/LoanTest.class
-tz/co/kobatrust/loan/application/GetLoanUseCaseTest.class
-tz/co/kobatrust/loan/infrastructure/LoanRepositoryIntegrationTest.class
-tz/co/kobatrust/loan/application/AccrueInterestUseCaseTest.class

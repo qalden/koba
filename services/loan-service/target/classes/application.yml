@@ -10,6 +10,12 @@ spring:
     url: r2dbc:postgresql://localhost:5432/kobatrust
     username: kobatrust
     password: dev_password_123
+    pool:
+      initial-size: 5
+      max-size: 10
+      max-idle-time: 30m
+      max-acquire-time: 5s
+      validation-query: "SELECT 1"
   flyway:
     locations: classpath:db/migration
     baseline-on-migrate: true
