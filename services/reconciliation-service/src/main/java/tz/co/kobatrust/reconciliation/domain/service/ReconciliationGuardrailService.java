@@ -3,6 +3,7 @@ package tz.co.kobatrust.reconciliation.domain.service;
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import tz.co.kobatrust.reconciliation.domain.aggregate.ApprovedOverride;
 import tz.co.kobatrust.reconciliation.domain.repository.ApprovedOverrideRepository;
@@ -19,6 +20,7 @@ import tz.co.kobatrust.reconciliation.domain.value.Money;
  * 2. Transactions are atomic at the use case level
  * 3. Overrides cannot be reused across multiple disbursements
  */
+@Service
 public class ReconciliationGuardrailService {
 
     /**

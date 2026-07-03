@@ -13,6 +13,7 @@ import tz.co.kobatrust.reconciliation.domain.aggregate.ReconciliationCycle;
 import tz.co.kobatrust.reconciliation.domain.repository.ApprovedOverrideRepository;
 import tz.co.kobatrust.reconciliation.domain.repository.ReconciliationCycleRepository;
 
+@Component
 public class GetReconciliationStatusUseCase {
 
     private final ReconciliationCycleRepository cycleRepository;

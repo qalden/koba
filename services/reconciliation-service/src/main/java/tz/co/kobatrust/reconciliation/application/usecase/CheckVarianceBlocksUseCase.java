@@ -8,6 +8,7 @@ import tz.co.kobatrust.reconciliation.application.dto.response.CheckVarianceBloc
 import tz.co.kobatrust.reconciliation.domain.repository.ReconciliationCycleRepository;
 import tz.co.kobatrust.reconciliation.domain.service.ReconciliationGuardrailService;
 
+@Component
 public class CheckVarianceBlocksUseCase {
 
     private final ReconciliationGuardrailService guardrailService;

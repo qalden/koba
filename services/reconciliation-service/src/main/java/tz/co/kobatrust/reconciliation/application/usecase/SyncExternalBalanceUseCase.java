@@ -8,6 +8,7 @@ import tz.co.kobatrust.reconciliation.application.dto.response.SyncExternalBalan
 import tz.co.kobatrust.reconciliation.domain.aggregate.ReconciliationCycle;
 import tz.co.kobatrust.reconciliation.domain.repository.ReconciliationCycleRepository;
 
+@Component
 public class SyncExternalBalanceUseCase {
 
     private final ReconciliationCycleRepository cycleRepository;

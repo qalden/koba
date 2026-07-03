@@ -9,6 +9,7 @@ import tz.co.kobatrust.reconciliation.domain.aggregate.ApprovedOverride;
 import tz.co.kobatrust.reconciliation.domain.repository.ApprovedOverrideRepository;
 import tz.co.kobatrust.reconciliation.domain.service.ReconciliationGuardrailService;
 
+@Component
 public class CheckNegativePoolAllowsUseCaseWithOverride {
 
     private final ReconciliationGuardrailService guardrailService;

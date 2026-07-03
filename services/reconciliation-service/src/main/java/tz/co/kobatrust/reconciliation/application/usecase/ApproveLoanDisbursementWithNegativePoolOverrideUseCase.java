@@ -7,6 +7,7 @@ import tz.co.kobatrust.reconciliation.application.dto.response.ApproveOverrideRe
 import tz.co.kobatrust.reconciliation.domain.aggregate.ApprovedOverride;
 import tz.co.kobatrust.reconciliation.domain.repository.ApprovedOverrideRepository;
 
+@Component
 public class ApproveLoanDisbursementWithNegativePoolOverrideUseCase {
 
     private final ApprovedOverrideRepository overrideRepository;

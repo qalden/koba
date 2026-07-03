@@ -3,9 +3,6 @@ spring:
     name: reconciliation-service
   profiles:
     active: dev
-  jpa:
-    hibernate:
-      ddl-auto: validate
   r2dbc:
     url: r2dbc:postgresql://localhost:5432/kobatrust
     username: kobatrust

@@ -9,13 +9,6 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 public final class ReconciliationServiceApplication {
 
     /**
-     * Private constructor for utility class.
-     */
-    private ReconciliationServiceApplication() {
-        throw new AssertionError("Utility class should not be instantiated");
-    }
-
-    /**
      * Runs the Reconciliation Service application.
      *
      * @param args command line arguments
