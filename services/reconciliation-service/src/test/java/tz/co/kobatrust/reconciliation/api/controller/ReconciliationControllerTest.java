@@ -24,8 +24,8 @@ import tz.co.kobatrust.reconciliation.application.dto.response.CheckVarianceBloc
 import tz.co.kobatrust.reconciliation.application.dto.response.GetReconciliationStatusResponse;
 import tz.co.kobatrust.reconciliation.application.dto.response.ResolveVarianceResponse;
 import tz.co.kobatrust.reconciliation.application.dto.response.SyncExternalBalanceResponse;
-import tz.co.kobatrust.reconciliation.application.usecase.ApproveLoanDisbursementWithNegativePoolOverrideUseCase;
-import tz.co.kobatrust.reconciliation.application.usecase.CheckNegativePoolAllowsUseCaseWithOverride;
+import tz.co.kobatrust.reconciliation.application.usecase.ApproveOverrideUseCase;
+import tz.co.kobatrust.reconciliation.application.usecase.CheckNegativePoolAllowsUseCase;
 import tz.co.kobatrust.reconciliation.application.usecase.CheckVarianceBlocksUseCase;
 import tz.co.kobatrust.reconciliation.application.usecase.GetReconciliationStatusUseCase;
 import tz.co.kobatrust.reconciliation.application.usecase.ResolveVarianceUseCase;
@@ -37,8 +37,8 @@ class ReconciliationControllerTest {
     private SyncExternalBalanceUseCase syncExternalBalanceUseCase;
     private ResolveVarianceUseCase resolveVarianceUseCase;
     private CheckVarianceBlocksUseCase checkVarianceBlocksUseCase;
-    private ApproveLoanDisbursementWithNegativePoolOverrideUseCase approveLoanDisbursementUseCase;
-    private CheckNegativePoolAllowsUseCaseWithOverride checkNegativePoolAllowsUseCase;
+    private ApproveOverrideUseCase approveOverrideUseCase;
+    private CheckNegativePoolAllowsUseCase checkNegativePoolAllowsUseCase;
     private GetReconciliationStatusUseCase getReconciliationStatusUseCase;
 
     @BeforeEach
@@ -46,15 +46,15 @@ class ReconciliationControllerTest {
         syncExternalBalanceUseCase = mock(SyncExternalBalanceUseCase.class);
         resolveVarianceUseCase = mock(ResolveVarianceUseCase.class);
         checkVarianceBlocksUseCase = mock(CheckVarianceBlocksUseCase.class);
-        approveLoanDisbursementUseCase = mock(ApproveLoanDisbursementWithNegativePoolOverrideUseCase.class);
-        checkNegativePoolAllowsUseCase = mock(CheckNegativePoolAllowsUseCaseWithOverride.class);
+        approveOverrideUseCase = mock(ApproveOverrideUseCase.class);
+        checkNegativePoolAllowsUseCase = mock(CheckNegativePoolAllowsUseCase.class);
         getReconciliationStatusUseCase = mock(GetReconciliationStatusUseCase.class);
 
         ReconciliationController controller = new ReconciliationController(
             syncExternalBalanceUseCase,
             resolveVarianceUseCase,
             checkVarianceBlocksUseCase,
-            approveLoanDisbursementUseCase,
+            approveOverrideUseCase,
             checkNegativePoolAllowsUseCase,
             getReconciliationStatusUseCase
         );
@@ -78,10 +78,12 @@ class ReconciliationControllerTest {
             .thenReturn(Mono.just(response));
 
         webTestClient.post()
-            .uri("/api/reconciliation/sync?bookBalance=" + bookBalance)
+            .uri("/api/reconciliation/sync?bookBalance={bookBalance}", bookBalance)
             .bodyValue(new SyncExternalBalanceRequest(groupId, externalBalance))
             .exchange()
-            .expectStatus().isOk();
+            .expectStatus().isCreated()
+            .expectBody(SyncExternalBalanceResponse.class)
+            .returnResult();
     }
 
     @Test
@@ -99,28 +101,35 @@ class ReconciliationControllerTest {
 
         webTestClient.post()
             .uri("/api/reconciliation/resolve")
-            .bodyValue(new ResolveVarianceRequest(groupId, "Manual fix"))
+            .bodyValue(new ResolveVarianceRequest(groupId, "Manual override"))
             .exchange()
-            .expectStatus().isOk();
+            .expectStatus().isOk()
+            .expectBody(ResolveVarianceResponse.class)
+            .returnResult();
     }
 
     @Test
     void testCheckVarianceBlocksEndpoint() {
         UUID groupId = UUID.randomUUID();
 
-        CheckVarianceBlocksResponse response = new CheckVarianceBlocksResponse(true, LocalDateTime.now());
+        CheckVarianceBlocksResponse response = new CheckVarianceBlocksResponse(
+            false,
+            LocalDateTime.now()
+        );
 
         when(checkVarianceBlocksUseCase.execute(any()))
             .thenReturn(Mono.just(response));
 
         webTestClient.get()
-            .uri("/api/reconciliation/variance-block-status?groupId=" + groupId)
+            .uri("/api/reconciliation/groups/{groupId}/variance-blocks", groupId)
             .exchange()
-            .expectStatus().isOk();
+            .expectStatus().isOk()
+            .expectBody(CheckVarianceBlocksResponse.class)
+            .returnResult();
     }
 
     @Test
-    void testApproveNegativePoolOverrideEndpoint() {
+    void testApproveOverrideEndpoint() {
         UUID groupId = UUID.randomUUID();
         UUID memberId = UUID.randomUUID();
         UUID overrideId = UUID.randomUUID();
@@ -131,27 +140,30 @@ class ReconciliationControllerTest {
             LocalDateTime.now().plusDays(1)
         );
 
-        when(approveLoanDisbursementUseCase.execute(any()))
+        when(approveOverrideUseCase.execute(any()))
             .thenReturn(Mono.just(response));
 
         webTestClient.post()
-            .uri("/api/reconciliation/negative-pool-override")
+            .uri("/api/reconciliation/override/approve")
             .bodyValue(new ApproveLoanDisbursementWithNegativePoolOverrideRequest(
                 groupId,
                 memberId,
                 BigDecimal.valueOf(50_000),
                 LocalDateTime.now().plusDays(1),
                 "TREASURER",
-                "Emergency"
+                "Emergency override"
             ))
             .exchange()
-            .expectStatus().isCreated();
+            .expectStatus().isCreated()
+            .expectBody(ApproveOverrideResponse.class)
+            .returnResult();
     }
 
     @Test
     void testCheckNegativePoolAllowsEndpoint() {
         UUID groupId = UUID.randomUUID();
         UUID memberId = UUID.randomUUID();
+        BigDecimal amount = BigDecimal.valueOf(50_000);
 
         CheckNegativePoolAllowsResponse response = new CheckNegativePoolAllowsResponse(
             true,
@@ -162,16 +174,13 @@ class ReconciliationControllerTest {
         when(checkNegativePoolAllowsUseCase.execute(any()))
             .thenReturn(Mono.just(response));
 
-        webTestClient.post()
-            .uri("/api/reconciliation/check-negative-pool")
-            .bodyValue(new CheckNegativePoolAllowsRequest(
-                groupId,
-                memberId,
-                BigDecimal.valueOf(50_000),
-                BigDecimal.valueOf(100_000)
-            ))
+        webTestClient.get()
+            .uri("/api/reconciliation/groups/{groupId}/negative-pool-allowed?memberId={memberId}&amount={amount}",
+                groupId, memberId, amount)
             .exchange()
-            .expectStatus().isOk();
+            .expectStatus().isOk()
+            .expectBody(CheckNegativePoolAllowsResponse.class)
+            .returnResult();
     }
 
     @Test
@@ -188,8 +197,10 @@ class ReconciliationControllerTest {
             .thenReturn(Mono.just(response));
 
         webTestClient.get()
-            .uri("/api/reconciliation/status?groupId=" + groupId)
+            .uri("/api/reconciliation/groups/{groupId}/status", groupId)
             .exchange()
-            .expectStatus().isOk();
+            .expectStatus().isOk()
+            .expectBody(GetReconciliationStatusResponse.class)
+            .returnResult();
     }
 }
