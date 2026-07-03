@@ -45,7 +45,10 @@ public class ApproveOverrideUseCase {
         return overrideRepository.save(override)
             .then(Mono.fromCallable(() -> new ApproveOverrideResponse(
                 override.getId(),
-                override.getStatus().name(),
+                override.getGroupId(),
+                override.getMemberId(),
+                override.getDisbursementAmount(),
+                override.getApprovedAt(),
                 override.getExpiresAt()
             )));
     }
