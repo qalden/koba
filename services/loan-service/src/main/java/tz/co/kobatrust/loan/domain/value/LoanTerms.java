@@ -35,7 +35,7 @@ public final class LoanTerms {
      * @param endDate the loan end date
      * @throws IllegalArgumentException if any parameter is invalid
      */
-    // CHECKSTYLE.OFF: HiddenField
+    // CHECKSTYLE.OFF: HiddenField - Constructor parameters necessarily hide fields
     public LoanTerms(
         final Money principal,
         final BigDecimal interestRatePercent,

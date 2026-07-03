@@ -22,7 +22,7 @@ public enum LoanStatus {
      *
      * @param code the status code
      */
-    // CHECKSTYLE.OFF: HiddenField
+    // CHECKSTYLE.OFF: HiddenField - Constructor parameters necessarily hide fields
     LoanStatus(final String code) {
         // CHECKSTYLE.ON: HiddenField
         this.code = code;

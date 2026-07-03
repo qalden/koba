@@ -20,11 +20,13 @@ public final class GetLoanUseCase {
      *
      * @param loanRepository the loan repository
      */
-    // CHECKSTYLE.OFF: HiddenField
-    public GetLoanUseCase(final LoanRepository loanRepository) {
+    public GetLoanUseCase(
+            // CHECKSTYLE.OFF: HiddenField
+            final LoanRepository loanRepository
+            // CHECKSTYLE.ON: HiddenField
+    ) {
         this.loanRepository = loanRepository;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Executes the get loan use case.
@@ -44,7 +46,6 @@ public final class GetLoanUseCase {
             })
             .map(this::toResponse);
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Converts a Loan aggregate to a LoanResponse DTO.
@@ -69,5 +70,4 @@ public final class GetLoanUseCase {
             loan.getDaysOverdue(LocalDate.now())
         );
     }
-    // CHECKSTYLE.ON: HiddenField
 }

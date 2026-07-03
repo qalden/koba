@@ -140,6 +140,7 @@ public final class Loan {
      * @param status the loan status
      * @return a reconstituted Loan instance
      */
+    // CHECKSTYLE.OFF: ParameterNumber - Aggregate reconstitution requires all state
     public static Loan reconstitute(
         final UUID id,
         final UUID borrowerId,

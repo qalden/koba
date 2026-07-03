@@ -15,10 +15,10 @@ public abstract class DomainEvent {
     private final Instant occurredAt;
 
     /** Aggregate ID. */
-    protected final UUID aggregateId;
+    private final UUID aggregateId;
 
     /** Aggregate type. */
-    protected final String aggregateType;
+    private final String aggregateType;
 
     /**
      * Constructs a new DomainEvent.
@@ -26,7 +26,12 @@ public abstract class DomainEvent {
      * @param aggregateId the aggregate ID
      * @param aggregateType the aggregate type
      */
-    protected DomainEvent(final UUID aggregateId, final String aggregateType) {
+    // CHECKSTYLE.OFF: HiddenField
+    protected DomainEvent(
+        final UUID aggregateId,
+        final String aggregateType
+    ) {
+        // CHECKSTYLE.ON: HiddenField
         this.id = UUID.randomUUID();
         this.occurredAt = Instant.now();
         this.aggregateId = aggregateId;
@@ -74,6 +79,16 @@ public abstract class DomainEvent {
      */
     public String getAggregateType() {
         return aggregateType;
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName()
+            + "{id=" + id
+            + ", occurredAt=" + occurredAt
+            + ", aggregateId=" + aggregateId
+            + ", aggregateType='" + aggregateType + '\''
+            + '}';
     }
 }
 

@@ -20,11 +20,13 @@ public final class MarkOverdueUseCase {
      *
      * @param loanRepository the loan repository
      */
-    // CHECKSTYLE.OFF: HiddenField
-    public MarkOverdueUseCase(final LoanRepository loanRepository) {
+    public MarkOverdueUseCase(
+            // CHECKSTYLE.OFF: HiddenField
+            final LoanRepository loanRepository
+            // CHECKSTYLE.ON: HiddenField
+    ) {
         this.loanRepository = loanRepository;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     /**
      * Executes the mark overdue use case.

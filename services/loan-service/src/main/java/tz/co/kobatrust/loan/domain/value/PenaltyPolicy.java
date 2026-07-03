@@ -21,7 +21,7 @@ public final class PenaltyPolicy {
      * @param percentageOfPrincipal the penalty percentage of principal
      * @throws IllegalArgumentException if percentage is negative
      */
-    // CHECKSTYLE.OFF: HiddenField
+    // CHECKSTYLE.OFF: HiddenField - Constructor parameters necessarily hide fields
     public PenaltyPolicy(
         final Money flatFeeAmount,
         final BigDecimal percentageOfPrincipal

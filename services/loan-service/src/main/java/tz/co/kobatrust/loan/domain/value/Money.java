@@ -28,8 +28,11 @@ public final class Money implements Serializable {
      * @param amount the monetary amount
      * @param currency the currency code
      */
-    // CHECKSTYLE.OFF: HiddenField
-    private Money(final BigDecimal amount, final String currency) {
+    // CHECKSTYLE.OFF: HiddenField - Constructor parameters necessarily hide fields
+    private Money(
+        final BigDecimal amount,
+        final String currency
+    ) {
         // CHECKSTYLE.ON: HiddenField
         if (amount == null || currency == null) {
             throw new IllegalArgumentException(
