@@ -28,9 +28,7 @@ public class ResolveVarianceUseCase {
 
                 return cycleRepository.save(cycle)
                     .then(Mono.fromCallable(() -> new ResolveVarianceResponse(
-                        cycle.getGroupId(),
-                        cycle.getStatus().name(),
-                        cycle.getResolvedAt()
+                        cycle.getGroupId()
                     )));
             });
     }
