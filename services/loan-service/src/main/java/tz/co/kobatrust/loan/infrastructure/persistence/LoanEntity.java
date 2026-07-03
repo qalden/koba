@@ -98,6 +98,7 @@ public final class LoanEntity {
      * @param totalRepaid the total repaid
      * @param status the loan status
      */
+    @SuppressWarnings("checkstyle:HiddenField")
     public LoanEntity(
         final UUID id,
         final UUID borrowerId,
@@ -114,7 +115,6 @@ public final class LoanEntity {
         final BigDecimal totalRepaid,
         final String status
     ) {
-        // CHECKSTYLE.OFF: HiddenField
         this.id = id;
         this.borrowerId = borrowerId;
         this.groupId = groupId;
@@ -129,7 +129,6 @@ public final class LoanEntity {
         this.totalPenaltiesDue = totalPenaltiesDue;
         this.totalRepaid = totalRepaid;
         this.status = status;
-        // CHECKSTYLE.ON: HiddenField
     }
 
     /**

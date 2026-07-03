@@ -76,9 +76,12 @@ public final class ReconciliationController {
      * @param syncExternalBalanceUseCase the sync external balance use case
      * @param resolveVarianceUseCase the resolve variance use case
      * @param checkVarianceBlocksUseCase the check variance blocks use case
-     * @param approveLoanDisbursementUseCase the approve loan disbursement use case
-     * @param checkNegativePoolAllowsUseCase the check negative pool allows use case
-     * @param getReconciliationStatusUseCase the get reconciliation status use case
+     * @param approveLoanDisbursementUseCase the approve loan disbursement
+     *                                       use case
+     * @param checkNegativePoolAllowsUseCase the check negative pool allows
+     *                                       use case
+     * @param getReconciliationStatusUseCase the get reconciliation status
+     *                                       use case
      */
     public ReconciliationController(
             // CHECKSTYLE.OFF: HiddenField
@@ -151,11 +154,13 @@ public final class ReconciliationController {
      * @return a Mono with the approve override response
      */
     @PostMapping("/negative-pool-override")
+    // CHECKSTYLE.OFF: LineLength
     public Mono<ResponseEntity<ApproveOverrideResponse>>
             approveLoanDisbursementWithOverride(
-            @RequestBody final
-                    ApproveLoanDisbursementWithNegativePoolOverrideRequest request
+            @RequestBody final ApproveLoanDisbursementWithNegativePoolOverrideRequest
+                    request
     ) {
+        // CHECKSTYLE.ON: LineLength
         return approveLoanDisbursementUseCase.execute(request)
             .map(response -> ResponseEntity
                     .status(HttpStatus.CREATED)

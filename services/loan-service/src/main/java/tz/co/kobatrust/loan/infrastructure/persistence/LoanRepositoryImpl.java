@@ -28,14 +28,13 @@ public final class LoanRepositoryImpl implements LoanRepository {
      * @param r2dbcRepository the R2DBC repository
      * @param eventPublisher the event publisher
      */
-    // CHECKSTYLE.OFF: HiddenField
+    @SuppressWarnings("checkstyle:HiddenField")
     public LoanRepositoryImpl(
             final LoanR2dbcRepository r2dbcRepository,
             final EventPublisher eventPublisher) {
         this.r2dbcRepository = r2dbcRepository;
         this.eventPublisher = eventPublisher;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     @Override
     public Mono<Void> save(final Loan loan) {

@@ -1,10 +1,10 @@
 package tz.co.kobatrust.reconciliation.application.dto.response;
 
 import java.util.List;
-import java.util.UUID;
 
+/** Response containing current reconciliation status. */
 public record GetReconciliationStatusResponse(
-    UUID groupId,
     ReconciliationCycleResponse latestCycle,
-    List<ApprovedOverrideResponse> activeOverrides
-)  { }
+    List<ApprovedOverrideResponse> activeOverrides,
+    boolean isOperationBlocked
+) { }

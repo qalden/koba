@@ -1,9 +1,7 @@
 package tz.co.kobatrust.reconciliation.application.dto.response;
 
-import java.util.UUID;
-
+/** Response indicating if negative pool allows disbursement. */
 public record CheckNegativePoolAllowsResponse(
-    boolean allowed,
-    boolean overrideUsed,
-    UUID overrideId
-)  { }
+    boolean isAllowed,
+    String reason
+) { }

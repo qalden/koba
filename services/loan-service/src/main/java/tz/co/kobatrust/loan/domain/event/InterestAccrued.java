@@ -20,7 +20,6 @@ public final class InterestAccrued extends DomainEvent {
     /** Interest cycle. */
     private final int cycle;
 
-    // CHECKSTYLE.OFF: HiddenField
     /**
      * Constructs a new InterestAccrued event.
      *
@@ -29,18 +28,19 @@ public final class InterestAccrued extends DomainEvent {
      * @param amount the accrued amount
      * @param cycle the interest cycle
      */
+    // CHECKSTYLE.OFF: HiddenField
     public InterestAccrued(
             final UUID loanId,
             final UUID borrowerId,
             final Money amount,
             final int cycle) {
+        // CHECKSTYLE.ON: HiddenField
         super(loanId, "Loan");
         this.loanId = loanId;
         this.borrowerId = borrowerId;
         this.amount = amount;
         this.cycle = cycle;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     @Override
     public String getEventType() {

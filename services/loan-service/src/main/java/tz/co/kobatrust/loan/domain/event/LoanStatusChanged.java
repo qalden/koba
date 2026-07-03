@@ -24,7 +24,6 @@ public final class LoanStatusChanged extends DomainEvent {
     /** Change date. */
     private final LocalDate changedAt;
 
-    // CHECKSTYLE.OFF: HiddenField
     /**
      * Constructs a new LoanStatusChanged event.
      *
@@ -34,12 +33,14 @@ public final class LoanStatusChanged extends DomainEvent {
      * @param newStatus the new loan status
      * @param changedAt the change date
      */
+    // CHECKSTYLE.OFF: HiddenField
     public LoanStatusChanged(
             final UUID loanId,
             final UUID borrowerId,
             final LoanStatus oldStatus,
             final LoanStatus newStatus,
             final LocalDate changedAt) {
+        // CHECKSTYLE.ON: HiddenField
         super(loanId, "Loan");
         this.loanId = loanId;
         this.borrowerId = borrowerId;
@@ -47,7 +48,6 @@ public final class LoanStatusChanged extends DomainEvent {
         this.newStatus = newStatus;
         this.changedAt = changedAt;
     }
-    // CHECKSTYLE.ON: HiddenField
 
     @Override
     public String getEventType() {

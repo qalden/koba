@@ -1,8 +1,7 @@
 package tz.co.kobatrust.reconciliation.application.dto.response;
 
-import java.time.LocalDateTime;
-
+/** Response indicating if variance blocks operations. */
 public record CheckVarianceBlocksResponse(
-    boolean allowed,
-    LocalDateTime checkedAt
-)  { }
+    boolean isBlocked,
+    String reason
+) { }

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+/** Response containing reconciliation cycle details. */
 public record ReconciliationCycleResponse(
     UUID id,
     UUID groupId,
@@ -12,5 +13,6 @@ public record ReconciliationCycleResponse(
     BigDecimal variance,
     String status,
     LocalDateTime syncedAt,
-    LocalDateTime resolvedAt
-)  { }
+    LocalDateTime resolvedAt,
+    String resolutionNotes
+) { }
