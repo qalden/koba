@@ -20,13 +20,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     const init = async () => {
-      const authenticated = await initKeycloak();
-      setAuth({
-        isAuthenticated: authenticated,
-        userRole: getUserRole(),
-        token: getToken() || null,
-        logout: () => keycloak.logout(),
-      });
+      try {
+        const authenticated = await initKeycloak();
+        setAuth({
+          isAuthenticated: authenticated,
+          userRole: getUserRole(),
+          token: getToken() || null,
+          logout: () => keycloak.logout(),
+        });
+      } catch (err) {
+        console.error('Authentication initialization failed:', err);
+        // Set error state if needed for UI feedback
+      }
     };
     init();
   }, []);
