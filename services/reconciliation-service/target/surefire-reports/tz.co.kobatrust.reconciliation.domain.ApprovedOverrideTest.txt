@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: tz.co.kobatrust.reconciliation.domain.ApprovedOverrideTest
--------------------------------------------------------------------------------
-Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in tz.co.kobatrust.reconciliation.domain.ApprovedOverrideTest
