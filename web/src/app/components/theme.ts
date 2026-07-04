@@ -1,4 +1,5 @@
 import { createTheme } from '@mui/material/styles';
+import '../../types/mui-theme-augmentation';
 
 export const kobaTheme = createTheme({
   palette: {
@@ -51,5 +52,5 @@ export const kobaTheme = createTheme({
         },
       },
     },
-  } as any,
+  },
 });
