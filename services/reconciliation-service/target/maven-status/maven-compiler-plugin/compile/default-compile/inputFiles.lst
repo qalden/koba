@@ -3,6 +3,7 @@
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/main/java/tz/co/kobatrust/reconciliation/application/usecase/CheckNegativePoolAllowsUseCase.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/main/java/tz/co/kobatrust/reconciliation/application/dto/response/package-info.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/main/java/tz/co/kobatrust/reconciliation/domain/value/OverrideStatus.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/main/java/tz/co/kobatrust/reconciliation/domain/service/ReconciliationStateMachine.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/main/java/tz/co/kobatrust/reconciliation/domain/value/ReconciliationStatus.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/main/java/tz/co/kobatrust/reconciliation/application/dto/request/package-info.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/main/java/tz/co/kobatrust/reconciliation/domain/event/VarianceResolved.java
@@ -17,6 +18,7 @@
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/main/java/tz/co/kobatrust/reconciliation/infrastructure/persistence/ApprovedOverrideEntity.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/main/java/tz/co/kobatrust/reconciliation/application/usecase/CheckVarianceBlocksUseCase.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/main/java/tz/co/kobatrust/reconciliation/infrastructure/messaging/EventPublisher.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/main/java/tz/co/kobatrust/reconciliation/domain/event/ReconciliationStateTransitioned.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/main/java/tz/co/kobatrust/reconciliation/application/dto/response/ApprovedOverrideResponse.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/main/java/tz/co/kobatrust/reconciliation/domain/aggregate/ReconciliationCycle.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/main/java/tz/co/kobatrust/reconciliation/application/dto/request/CheckNegativePoolAllowsRequest.java

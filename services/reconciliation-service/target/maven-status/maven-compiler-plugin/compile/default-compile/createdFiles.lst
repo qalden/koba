@@ -3,6 +3,7 @@ tz/co/kobatrust/reconciliation/application/dto/request/SyncExternalBalanceReques
 tz/co/kobatrust/reconciliation/domain/service/NegativePoolException.class
 tz/co/kobatrust/reconciliation/domain/aggregate/ReconciliationCycle.class
 tz/co/kobatrust/reconciliation/domain/repository/ApprovedOverrideRepository.class
+tz/co/kobatrust/reconciliation/domain/event/ReconciliationStateTransitioned.class
 tz/co/kobatrust/reconciliation/infrastructure/messaging/NoOpEventPublisher.class
 tz/co/kobatrust/reconciliation/api/advice/ReconciliationExceptionHandler.class
 tz/co/kobatrust/reconciliation/application/dto/response/ResolveVarianceResponse.class
@@ -26,6 +27,7 @@ tz/co/kobatrust/reconciliation/infrastructure/persistence/ReconciliationCycleRep
 tz/co/kobatrust/reconciliation/api/advice/package-info.class
 tz/co/kobatrust/reconciliation/domain/aggregate/ApprovedOverride.class
 tz/co/kobatrust/reconciliation/application/dto/response/ReconciliationCycleResponse.class
+tz/co/kobatrust/reconciliation/domain/service/ReconciliationStateMachine$InvalidReconciliationStateException.class
 tz/co/kobatrust/reconciliation/application/usecase/ResolveVarianceUseCase.class
 tz/co/kobatrust/reconciliation/application/dto/response/ApprovedOverrideResponse.class
 tz/co/kobatrust/reconciliation/application/dto/response/ApproveOverrideResponse.class
@@ -43,9 +45,11 @@ tz/co/kobatrust/reconciliation/api/controller/ReconciliationController.class
 tz/co/kobatrust/reconciliation/ReconciliationServiceApplication.class
 tz/co/kobatrust/reconciliation/infrastructure/messaging/EventPublisher.class
 tz/co/kobatrust/reconciliation/infrastructure/persistence/ApprovedOverrideEntity.class
+tz/co/kobatrust/reconciliation/domain/service/ReconciliationStateMachine$1.class
 tz/co/kobatrust/reconciliation/application/usecase/CheckNegativePoolAllowsUseCase.class
 tz/co/kobatrust/reconciliation/api/advice/ReconciliationExceptionHandler$ErrorResponse.class
 tz/co/kobatrust/reconciliation/domain/service/ReconciliationGuardrailService.class
+tz/co/kobatrust/reconciliation/domain/service/ReconciliationStateMachine.class
 tz/co/kobatrust/reconciliation/application/dto/request/CheckNegativePoolAllowsRequest.class
 tz/co/kobatrust/reconciliation/domain/event/VarianceApprovedWithOverride.class
 tz/co/kobatrust/reconciliation/infrastructure/persistence/ReconciliationCycleEntity.class

@@ -6,9 +6,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import tz.co.kobatrust.reconciliation.domain.event.DomainEvent;
+import tz.co.kobatrust.reconciliation.domain.event.ReconciliationStateTransitioned;
 import tz.co.kobatrust.reconciliation.domain.event.VarianceApprovedWithOverride;
 import tz.co.kobatrust.reconciliation.domain.event.VarianceResolved;
 import tz.co.kobatrust.reconciliation.domain.event.VarianceSynced;
+import tz.co.kobatrust.reconciliation.domain.service.ReconciliationStateMachine;
 import tz.co.kobatrust.reconciliation.domain.value.ReconciliationStatus;
 
 /**
@@ -142,6 +144,69 @@ public class ReconciliationCycle {
         this.resolutionNotes = reason;
 
         recordEvent(new VarianceApprovedWithOverride(id, groupId, reason));
+    }
+
+    /**
+     * Transition to next workflow state using state machine validation.
+     *
+     * @param nextStatus the desired next status
+     * @param reason the reason for transition
+     * @throws InvalidReconciliationStateException if transition is invalid
+     */
+    public void transitionTo(
+        final ReconciliationStatus nextStatus,
+        final String reason
+    ) {
+        ReconciliationStateMachine.validateTransition(status, nextStatus);
+
+        ReconciliationStatus previousStatus = this.status;
+        this.status = nextStatus;
+        this.resolutionNotes = reason;
+
+        recordEvent(new ReconciliationStateTransitioned(
+            id,
+            groupId,
+            previousStatus,
+            nextStatus,
+            reason,
+            LocalDateTime.now()
+        ));
+    }
+
+    /**
+     * Transition through Excel workflow: PARSING → MATCHING → VARIANCE_RESOLUTION → AUDIT_LOG.
+     *
+     * @param nextStatus the next workflow state
+     * @param reason human-readable reason for transition
+     */
+    public void advanceWorkflow(
+        final ReconciliationStatus nextStatus,
+        final String reason
+    ) {
+        transitionTo(nextStatus, reason);
+    }
+
+    /**
+     * Fail the reconciliation workflow.
+     *
+     * @param errorMessage the error that caused the failure
+     */
+    public void markAsFailed(final String errorMessage) {
+        if (status.isTerminal()) {
+            throw new InvalidReconciliationStateException(
+                "Cannot mark terminal state as failed: " + status
+            );
+        }
+        transitionTo(ReconciliationStatus.FAILED, "Error: " + errorMessage);
+    }
+
+    /**
+     * Get current progress in workflow (0-100).
+     *
+     * @return progress percentage
+     */
+    public int getWorkflowProgress() {
+        return ReconciliationStateMachine.getProgressPercentage(status);
     }
 
     public boolean isVarianceUnresolved() {
