@@ -5,6 +5,11 @@ import { KobaThemeProvider } from './app/components/Theme.tsx';
 import { AuthProvider } from './app/features/auth/AuthContext';
 import { store } from './app/store';
 import { ProtectedRoute } from './app/features/auth/ProtectedRoute';
+import { MemberLayout } from './app/features/member/MemberLayout';
+import { PortfolioDashboard } from './app/features/member/dashboards/PortfolioDashboard';
+import { MyLoans } from './app/features/member/dashboards/MyLoans';
+import { TransactionHistory } from './app/features/member/dashboards/TransactionHistory';
+import { ShareOutProjection } from './app/features/member/dashboards/ShareOutProjection';
 
 const queryClient = new QueryClient();
 
@@ -27,13 +32,18 @@ function App() {
                   }
                 />
                 <Route
-                  path="/member/*"
+                  path="/member"
                   element={
-                    <ProtectedRoute allowedRoles={['MEMBER']}>
-                      <div>Member Dashboard</div>
+                    <ProtectedRoute allowedRoles={['MEMBER', 'ADMIN']}>
+                      <MemberLayout />
                     </ProtectedRoute>
                   }
-                />
+                >
+                  <Route index element={<PortfolioDashboard />} />
+                  <Route path="loans" element={<MyLoans />} />
+                  <Route path="transactions" element={<TransactionHistory />} />
+                  <Route path="projection" element={<ShareOutProjection />} />
+                </Route>
                 <Route path="/" element={<Navigate to="/treasurer" />} />
               </Routes>
             </AuthProvider>
