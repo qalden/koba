@@ -11,3 +11,5 @@
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/application/usecase/CheckVarianceBlocksUseCaseTest.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/domain/ApprovedOverrideTest.java
 /Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/domain/ReconciliationCycleTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/integration/ReconciliationWorkflowIntegrationTest.java
+/Users/denniskalula/Dropbox/My Source/source/repos/koba/services/reconciliation-service/src/test/java/tz/co/kobatrust/reconciliation/integration/ReconciliationE2eScenarioTest.java

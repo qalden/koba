@@ -6,7 +6,9 @@ tz/co/kobatrust/reconciliation/application/usecase/CheckVarianceBlocksUseCaseTes
 tz/co/kobatrust/reconciliation/application/usecase/GetReconciliationStatusUseCaseTest.class
 tz/co/kobatrust/reconciliation/infrastructure/ReconciliationCycleRepositoryIntegrationTest.class
 tz/co/kobatrust/reconciliation/domain/ReconciliationCycleStateTransitionTest.class
+tz/co/kobatrust/reconciliation/integration/ReconciliationWorkflowIntegrationTest.class
 tz/co/kobatrust/reconciliation/domain/ReconciliationStateMachineTest.class
+tz/co/kobatrust/reconciliation/integration/ReconciliationE2eScenarioTest.class
 tz/co/kobatrust/reconciliation/application/usecase/SyncExternalBalanceUseCaseTest.class
 tz/co/kobatrust/reconciliation/domain/MoneyTest.class
 tz/co/kobatrust/reconciliation/application/usecase/ResolveVarianceUseCaseTest.class

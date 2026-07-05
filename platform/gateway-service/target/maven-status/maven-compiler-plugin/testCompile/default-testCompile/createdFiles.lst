@@ -1,2 +1,3 @@
 tz/co/kobatrust/gateway/bff/reconciliation/service/ExportServiceTest.class
 tz/co/kobatrust/gateway/bff/reconciliation/ReconciliationBffControllerTest.class
+tz/co/kobatrust/gateway/bff/reconciliation/ReconciliationBffIntegrationTest.class
