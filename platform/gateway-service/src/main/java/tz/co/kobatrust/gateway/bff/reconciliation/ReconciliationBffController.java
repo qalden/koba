@@ -1,7 +1,10 @@
 package tz.co.kobatrust.gateway.bff.reconciliation;
 
 import java.util.UUID;
+import org.springframework.core.io.Resource;
 import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -10,15 +13,18 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Mono;
+import tz.co.kobatrust.gateway.bff.reconciliation.dto.request.ExportRequest;
 import tz.co.kobatrust.gateway.bff.reconciliation.dto.request.ReconciliationUploadRequest;
 import tz.co.kobatrust.gateway.bff.reconciliation.dto.response.ReconciliationAuditResponse;
 import tz.co.kobatrust.gateway.bff.reconciliation.dto.response.ReconciliationStatusResponse;
 import tz.co.kobatrust.gateway.bff.reconciliation.dto.response.ReconciliationUploadResponse;
+import tz.co.kobatrust.gateway.bff.reconciliation.service.ExportService;
 import tz.co.kobatrust.gateway.bff.reconciliation.service.ReconciliationBffService;
 
 /**
@@ -39,11 +45,14 @@ import tz.co.kobatrust.gateway.bff.reconciliation.service.ReconciliationBffServi
 public final class ReconciliationBffController {
 
     private final ReconciliationBffService reconciliationBffService;
+    private final ExportService exportService;
 
     public ReconciliationBffController(
-            final ReconciliationBffService reconciliationBffService
+            final ReconciliationBffService reconciliationBffService,
+            final ExportService exportService
     ) {
         this.reconciliationBffService = reconciliationBffService;
+        this.exportService = exportService;
     }
 
     /**
@@ -124,5 +133,71 @@ public final class ReconciliationBffController {
         return reconciliationBffService
             .getAuditTrail(reconciliationId)
             .map(ResponseEntity::ok);
+    }
+
+    /**
+     * POST /api/reconcile/export
+     * Export reconciliation data in requested format (CSV, XLSX, PDF).
+     *
+     * @param request the export request
+     * @return file download response with appropriate content type
+     */
+    @PostMapping("/export")
+    @PreAuthorize("hasRole('TREASURER') or hasRole('ADMIN')")
+    public Mono<ResponseEntity<Resource>> export(
+            @RequestBody final ExportRequest request
+    ) {
+        return exportService
+            .export(request)
+            .map(resource -> {
+                String fileName = String.format(
+                    "reconciliation-%s%s",
+                    request.reconciliationId(),
+                    request.format().getFileExtension()
+                );
+
+                return ResponseEntity
+                    .ok()
+                    .contentType(MediaType.parseMediaType(request.format().getMimeType()))
+                    .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment()
+                            .filename(fileName)
+                            .build()
+                            .toString()
+                    )
+                    .body(resource);
+            });
+    }
+
+    /**
+     * GET /api/reconcile/{reconciliationId}/export
+     * Export reconciliation as CSV (query parameter format support).
+     *
+     * @param reconciliationId the reconciliation cycle ID
+     * @param format export format (csv, xlsx, pdf)
+     * @param includeUnmatched include unmatched transactions
+     * @param includeAuditTrail include audit trail
+     * @return file download response
+     */
+    @GetMapping("/{reconciliationId}/export")
+    @PreAuthorize("hasRole('TREASURER') or hasRole('ADMIN')")
+    public Mono<ResponseEntity<Resource>> exportGet(
+            @PathVariable final UUID reconciliationId,
+            @RequestParam(defaultValue = "CSV") final String format,
+            @RequestParam(defaultValue = "false") final boolean includeUnmatched,
+            @RequestParam(defaultValue = "false") final boolean includeAuditTrail
+    ) {
+        ExportRequest.ExportFormat exportFormat =
+            ExportRequest.ExportFormat.valueOf(format.toUpperCase());
+
+        ExportRequest request = new ExportRequest(
+            reconciliationId,
+            exportFormat,
+            includeUnmatched,
+            includeAuditTrail
+        );
+
+        return export(request);
     }
 }
